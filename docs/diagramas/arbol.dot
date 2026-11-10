@@ -1,0 +1,80 @@
+digraph G { rankdir=BT; nodesep=0.15; ranksep=0.5; splines=ortho; node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, width=1.6]; edge [color="#12304F", arrowsize=0.6];
+labelloc=t; label="Árbol de problemas – PACK AND SERVICES S.A.S.\nArriba: 12 consecuencias (K) · Centro: problema principal · Abajo: 12 causas (C)"; fontname="DejaVu Sans"; fontsize=16;
+P [label="PROBLEMA PRINCIPAL\nFalta de organización y control en la programación\ny seguimiento de las visitas a clientes", fillcolor="#F28C28", fontcolor="white", fontsize=12, width=6];
+c0 [label="C01. Programación de visitas
+de forma verbal", fillcolor="#E3ECF5"];
+c1 [label="C02. Falta de un registro
+de visitas", fillcolor="#E3ECF5"];
+c2 [label="C03. Información dispersa
+de los clientes", fillcolor="#E3ECF5"];
+c3 [label="C04. Falta de control
+sobre las fechas", fillcolor="#E3ECF5"];
+c4 [label="C05. Falta de asignación
+clara de empleados", fillcolor="#E3ECF5"];
+c5 [label="C06. Ausencia de seguimiento
+a los servicios", fillcolor="#E3ECF5"];
+c6 [label="C07. Dificultad para gestionar
+reprogramaciones", fillcolor="#E3ECF5"];
+c7 [label="C08. Dependencia de la
+memoria del personal", fillcolor="#E3ECF5"];
+c8 [label="C09. Falta de una herramienta
+de gestión", fillcolor="#E3ECF5"];
+c9 [label="C10. Información desactualizada
+de las visitas", fillcolor="#E3ECF5"];
+c10 [label="C11. Cambios de agenda
+sin registro", fillcolor="#E3ECF5"];
+c11 [label="C12. Ausencia de historial de
+servicios por cliente", fillcolor="#E3ECF5"];
+k0 [label="K01. Pérdida de
+información", fillcolor="#FDEBD8"];
+k1 [label="K02. Confusión en
+las fechas", fillcolor="#FDEBD8"];
+k2 [label="K03. Incumplimiento
+de visitas", fillcolor="#FDEBD8"];
+k3 [label="K04. Retrasos en
+los servicios", fillcolor="#FDEBD8"];
+k4 [label="K05. Dificultad para localizar
+al responsable", fillcolor="#FDEBD8"];
+k5 [label="K06. Reprogramaciones
+desorganizadas", fillcolor="#FDEBD8"];
+k6 [label="K07. Mala comunicación
+con el cliente", fillcolor="#FDEBD8"];
+k7 [label="K08. Pérdida de
+tiempo", fillcolor="#FDEBD8"];
+k8 [label="K09. Duplicación
+de visitas", fillcolor="#FDEBD8"];
+k9 [label="K10. Dificultad para hacer
+seguimiento", fillcolor="#FDEBD8"];
+k10 [label="K11. Insatisfacción de
+los clientes", fillcolor="#FDEBD8"];
+k11 [label="K12. Disminución de la
+eficiencia empresarial", fillcolor="#FDEBD8"];
+{rank=same; c0 c1 c2 c3 c4 c5}
+{rank=same; c6 c7 c8 c9 c10 c11}
+{rank=same; k0 k1 k2 k3 k4 k5}
+{rank=same; k6 k7 k8 k9 k10 k11}
+c6 -> c0 [style=invis];
+c7 -> c1 [style=invis];
+c8 -> c2 [style=invis];
+c9 -> c3 [style=invis];
+c10 -> c4 [style=invis];
+c11 -> c5 [style=invis];
+c0 -> P;
+c1 -> P;
+c2 -> P;
+c3 -> P;
+c4 -> P;
+c5 -> P;
+P -> k0;
+P -> k1;
+P -> k2;
+P -> k3;
+P -> k4;
+P -> k5;
+k0 -> k6 [style=invis];
+k1 -> k7 [style=invis];
+k2 -> k8 [style=invis];
+k3 -> k9 [style=invis];
+k4 -> k10 [style=invis];
+k5 -> k11 [style=invis];
+}
