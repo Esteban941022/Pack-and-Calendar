@@ -1,0 +1,49 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU10 Consultar auditoría del cliente – diagrama de secuencia
+autonumber "<b>0."
+actor "Usuario" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "clientes/index" as V_cliIdx
+boundary "clientes/ficha" as V_cliFicha
+control "ClienteController" as CC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Cliente" as CL
+end box
+box "Capa de persistencia" #E9F6EC
+participant "AuditoriaDAO" as ADAO
+participant "Driver" as DRV
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_cliIdx : Seleccionar «Ver ficha» de un cliente
+V_cliIdx -> CC : GET clientes/ver(id)
+CC -> CL : consultarCliente(id)
+CL --> CC : array
+opt cliente inexistente
+CC --> V_cliIdx : «El cliente solicitado no existe»
+note over V_cliIdx : terminar caso de uso
+end
+CC -> CL : listarAuditoria(id)
+CL --> CC : array
+CL -> ADAO : listarAuditoriaCliente(id)
+ADAO --> CL : array
+ADAO -> DRV : consultarFilas(sql, parámetros)
+DRV --> ADAO : filas
+DRV -> BD : SELECT a.*, usuario FROM auditoria_cliente a JOIN usuario … ORDER BY fecha DESC
+BD --> DRV : resultado
+CC --> V_cliFicha : tabla Fecha/Usuario/Acción/Campo/Anterior/Nuevo
+@enduml

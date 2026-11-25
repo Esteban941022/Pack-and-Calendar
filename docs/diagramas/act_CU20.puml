@@ -1,0 +1,52 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU20 Consultar historial del equipo – diagrama de actividad
+|#FFFFFF|Usuario|
+|#EAF1FB|Interfaz: equipos/ficha, equipos/historial|
+|#EAF1FB|EquipoController|
+|#FFF3E4|Equipo|
+|#FFF3E4|Validacion|
+|#E9F6EC|ServicioDAO|
+|#E9F6EC|EquipoDAO|
+|Usuario|
+start
+:Seleccionar pestaña «Historial técnico» y filtros;
+|EquipoController|
+:Recibir equipo y filtros;
+|Equipo|
+:Consultar historial del equipo;
+|Validacion|
+:Validar rango de fechas;
+|ServicioDAO|
+:Consultar historial completo;
+if (rango válido?) then (sí)
+:Aplicar filtros de tipo y fechas;
+else (rango inválido)
+|Equipo|
+:Conservar historial sin filtrar;
+endif
+|ServicioDAO|
+|Equipo|
+:Calcular indicadores del equipo;
+|EquipoDAO|
+:Consultar historial de asociaciones;
+if (total = 0?) then (sí)
+|Interfaz: equipos/ficha, equipos/historial|
+:Mostrar mensaje sin servicios;
+|EquipoDAO|
+else (con servicios)
+|Interfaz: equipos/ficha, equipos/historial|
+:Mostrar historial técnico;
+endif
+|EquipoDAO|
+stop
+@enduml

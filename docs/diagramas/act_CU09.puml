@@ -1,0 +1,50 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU09 Consultar historial del cliente – diagrama de actividad
+|#FFFFFF|Usuario|
+|#EAF1FB|Interfaz: clientes/ficha, clientes/historial|
+|#EAF1FB|ClienteController|
+|#FFF3E4|Cliente|
+|#FFF3E4|Validacion|
+|#E9F6EC|ServicioDAO|
+|Usuario|
+start
+:Seleccionar pestaña «Historial» y filtros;
+|ClienteController|
+:Recibir cliente y filtros;
+|Cliente|
+:Consultar historial del cliente;
+|Validacion|
+:Validar rango de fechas;
+|ServicioDAO|
+:Consultar historial completo;
+if (rango válido?) then (sí)
+:Aplicar filtros de tipo y fechas;
+else (rango inválido)
+|Cliente|
+:Conservar historial sin filtrar;
+endif
+|ServicioDAO|
+|Cliente|
+:Calcular total y último servicio;
+if (total = 0?) then (sí)
+|Interfaz: clientes/ficha, clientes/historial|
+:Mostrar mensaje sin servicios;
+stop
+|Cliente|
+else (con servicios)
+|Interfaz: clientes/ficha, clientes/historial|
+:Mostrar resumen e historial;
+endif
+|Cliente|
+stop
+@enduml

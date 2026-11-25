@@ -1,0 +1,59 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU18 Asociar equipo a cliente – diagrama de actividad
+|#FFFFFF|Auxiliar administrativo|
+|#EAF1FB|Interfaz: equipos/ficha, equipos/asociar|
+|#EAF1FB|EquipoController|
+|#FFF3E4|Equipo|
+|#FFF3E4|Cliente|
+|#E9F6EC|ClienteDAO|
+|#E9F6EC|EquipoDAO|
+|#E9F6EC|AuditoriaDAO|
+|Auxiliar administrativo|
+start
+:Seleccionar opción «Asociar a cliente»;
+|EquipoController|
+:Recibir solicitud de asociación;
+|Equipo|
+:Consultar equipo y cliente actual;
+|Cliente|
+:Listar clientes activos;
+|Interfaz: equipos/ficha, equipos/asociar|
+:Mostrar clientes destino;
+|Auxiliar administrativo|
+:Seleccionar cliente y pulsar «Asociar»;
+|EquipoController|
+:Recibir cliente destino;
+|Equipo|
+:Asociar equipo al cliente;
+|ClienteDAO|
+:Verificar cliente activo;
+if (sin cliente, cliente inactivo, mismo cliente o equipo de baja?) then (sí)
+|Interfaz: equipos/ficha, equipos/asociar|
+:Mostrar errores de asociación;
+stop
+|ClienteDAO|
+else (equipo ya tiene cliente)
+|Equipo|
+:Reasignar equipo (CU19);
+endif
+|ClienteDAO|
+|EquipoDAO|
+:Cerrar asociación vigente;
+:Registrar nueva asociación;
+:Actualizar cliente del equipo;
+|AuditoriaDAO|
+:Registrar asociación en la auditoría;
+|Interfaz: equipos/ficha, equipos/asociar|
+:Mostrar confirmación;
+stop
+@enduml

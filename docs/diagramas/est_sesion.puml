@@ -1,0 +1,28 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam state {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+hide empty description
+title Estados – Sesión de usuario
+[*] --> SinSesion
+SinSesion --> Validando : enviar credenciales / iniciarSesion(correo, clave)
+Validando --> Autenticada : [usuario activo y contraseña correcta] / session_regenerate_id()
+Validando --> SinSesion : [credenciales inválidas] / mostrar error
+Autenticada --> Autenticada : solicitar ruta protegida [rol con permiso] / mostrar vista
+Autenticada --> Autenticada : solicitar edición [rol Técnico] / «Su rol no tiene permiso»
+Autenticada --> SinSesion : seleccionar Salir / session_destroy()
+SinSesion --> [*]
+Validando : entry / consultar usuario por correo
+Autenticada : entry / mostrar menú según rol
+@enduml

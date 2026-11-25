@@ -1,0 +1,45 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Cambiar estado del servicio (HU-0305)
+|#FFF3E4|Técnico|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Técnico|
+start
+:Consultar agenda técnica;
+:Llegar a planta del cliente;
+:Seleccionar servicio asignado;
+:Iniciar servicio;
+|Sistema PACK AND CALENDAR|
+:Verificar técnico asignado;
+:Validar transición de estado;
+:Registrar fecha de inicio;
+if (¿Es mantenimiento?) then (sí)
+  :Poner equipo en mantenimiento;
+else (no)
+endif
+:Registrar estado En proceso;
+|Técnico|
+:Ejecutar trabajo técnico;
+:Describir trabajo realizado;
+:Finalizar servicio;
+|Sistema PACK AND CALENDAR|
+:Validar trabajo realizado;
+if (¿Descripción suficiente?) then (no)
+  :Solicitar descripción del trabajo;
+  stop
+else (sí)
+endif
+:Registrar fecha de finalización;
+:Devolver equipo a Operativo;
+:Registrar estado Finalizado;
+stop
+@enduml

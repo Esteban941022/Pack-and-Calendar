@@ -1,0 +1,62 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU21 Registrar solicitud de servicio – diagrama de actividad
+|#FFFFFF|Auxiliar administrativo|
+|#EAF1FB|Interfaz: servicios/index, servicios/form, servicios/ficha|
+|#EAF1FB|ServicioController|
+|#FFF3E4|Usuario|
+|#FFF3E4|Cliente|
+|#FFF3E4|Servicio|
+|#FFF3E4|Validacion|
+|#E9F6EC|ServicioDAO|
+|Auxiliar administrativo|
+start
+:Seleccionar opción «Nueva solicitud»;
+|ServicioController|
+:Recibir solicitud de registro;
+|Usuario|
+:Verificar permiso del rol;
+|Cliente|
+:Listar clientes activos;
+|Interfaz: servicios/index, servicios/form, servicios/ficha|
+:Mostrar formulario de solicitud;
+|Auxiliar administrativo|
+:Seleccionar cliente;
+|ServicioController|
+:Recibir cliente seleccionado;
+|Servicio|
+:Listar equipos del cliente;
+|Auxiliar administrativo|
+:Digitar tipo, prioridad, equipo, fecha, descripción y «Registrar solicitud»;
+|ServicioController|
+:Recibir datos de la solicitud;
+|Servicio|
+:Registrar servicio;
+|Validacion|
+:Validar datos del servicio (CU22);
+|Servicio|
+:Verificar cliente activo y equipo del cliente;
+if (hay errores?) then (sí)
+|Interfaz: servicios/index, servicios/form, servicios/ficha|
+:Mostrar errores junto a cada campo;
+stop
+else (no)
+endif
+|Servicio|
+|ServicioDAO|
+:Generar código del servicio;
+:Guardar servicio en estado Pendiente;
+:Registrar estado inicial en el historial;
+|Interfaz: servicios/index, servicios/form, servicios/ficha|
+:Mostrar detalle del servicio;
+stop
+@enduml

@@ -20,7 +20,7 @@ const sesiones = {};
 
 async function sesion(rol) {
   if (sesiones[rol]) return sesiones[rol];
-  const ctx = await browser.newContext({ viewport: { width: 1200, height: 760 }, deviceScaleFactor: 1.25 });
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 760 }, deviceScaleFactor: 1.25, locale: 'es-CO' });
   const page = await ctx.newPage();
   page.on('dialog', d => d.accept());
   await page.goto(BASE + '?r=login');
@@ -61,7 +61,7 @@ async function pantalla(rol, ruta, nombre, accion) {
   browser = await chromium.launch();
 
   // ─────────────────────────── Interfaces (diseño) ───────────────────────────
-  { const ctx = await browser.newContext({ viewport: { width: 1200, height: 700 }, deviceScaleFactor: 1.25 });
+  { const ctx = await browser.newContext({ viewport: { width: 1200, height: 700 }, deviceScaleFactor: 1.25, locale: 'es-CO' });
     const p = await ctx.newPage(); await p.goto(BASE + '?r=login');
     await p.screenshot({ path: `${OUT}/ui_login.jpg`, type: 'jpeg', quality: 80 }); await ctx.close(); }
   await pantalla('admin', 'clientes', 'ui_m1_listado');

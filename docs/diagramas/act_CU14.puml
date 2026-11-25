@@ -1,0 +1,38 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU14 Consultar ficha del equipo – diagrama de actividad
+|#FFFFFF|Usuario|
+|#EAF1FB|Interfaz: equipos/index, equipos/ficha|
+|#EAF1FB|EquipoController|
+|#FFF3E4|Equipo|
+|#FFF3E4|Usuario|
+|Usuario|
+start
+:Seleccionar «Ver ficha»;
+|EquipoController|
+:Recibir equipo seleccionado;
+|Equipo|
+:Consultar datos del equipo;
+if (equipo inexistente?) then (sí)
+|Interfaz: equipos/index, equipos/ficha|
+:Mostrar mensaje de equipo inexistente;
+stop
+else (no)
+endif
+|Equipo|
+:Consultar auditoría del equipo;
+|Usuario|
+:Determinar opciones disponibles por rol;
+|Interfaz: equipos/index, equipos/ficha|
+:Mostrar ficha técnica del equipo;
+stop
+@enduml

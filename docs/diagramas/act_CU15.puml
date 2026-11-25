@@ -1,0 +1,65 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU15 Modificar información del equipo – diagrama de actividad
+|#FFFFFF|Auxiliar administrativo|
+|#EAF1FB|Interfaz: equipos/ficha, equipos/form|
+|#EAF1FB|EquipoController|
+|#FFF3E4|Usuario|
+|#FFF3E4|Equipo|
+|#FFF3E4|Validacion|
+|#E9F6EC|EquipoDAO|
+|#E9F6EC|AuditoriaDAO|
+|Auxiliar administrativo|
+start
+:Seleccionar opción «Modificar»;
+|EquipoController|
+:Recibir solicitud de modificación;
+|Usuario|
+:Verificar permiso del rol;
+|Equipo|
+:Cargar datos actuales del equipo;
+|Interfaz: equipos/ficha, equipos/form|
+:Mostrar formulario con serie bloqueada;
+|Auxiliar administrativo|
+:Cambiar datos y pulsar «Guardar cambios»;
+|EquipoController|
+:Recibir datos modificados;
+|Equipo|
+:Modificar equipo;
+if (equipo dado de baja?) then (sí)
+|Interfaz: equipos/ficha, equipos/form|
+:Mostrar mensaje de equipo dado de baja;
+stop
+else (no)
+endif
+|Equipo|
+|Validacion|
+:Validar datos del equipo (CU12);
+|Equipo|
+:Detectar campos modificados;
+if (sin cambios?) then (sí)
+|Interfaz: equipos/ficha, equipos/form|
+:Mostrar mensaje sin cambios;
+stop
+else (no)
+endif
+|Equipo|
+|EquipoDAO|
+:Actualizar equipo;
+while (por cada campo cambiado?) is (sí)
+|AuditoriaDAO|
+:Registrar cambio en la auditoría;
+endwhile (no)
+|Interfaz: equipos/ficha, equipos/form|
+:Mostrar confirmación;
+stop
+@enduml

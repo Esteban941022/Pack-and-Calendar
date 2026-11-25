@@ -1,0 +1,44 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU30 Consultar agenda del técnico – diagrama de actividad
+|#FFFFFF|Técnico, Administrador|
+|#EAF1FB|Interfaz: servicios/agenda, layout (menú)|
+|#EAF1FB|ServicioController|
+|#FFF3E4|Usuario|
+|#FFF3E4|Servicio|
+|Técnico, Administrador|
+start
+:Seleccionar opción «Agenda técnica»;
+|ServicioController|
+:Recibir solicitud de agenda;
+|Usuario|
+:Identificar rol del usuario;
+if (usuario Técnico?) then (sí)
+|ServicioController|
+:Tomar técnico de la sesión;
+|Usuario|
+else (Administrador o Auxiliar)
+:Listar técnicos para seleccionar;
+endif
+|Servicio|
+:Consultar agenda del técnico;
+if (sin servicios?) then (sí)
+|Interfaz: servicios/agenda, layout (menú)|
+:Mostrar mensaje de agenda vacía;
+|Servicio|
+else (con servicios)
+|Interfaz: servicios/agenda, layout (menú)|
+:Mostrar agenda del técnico;
+endif
+|Servicio|
+stop
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU27 Verificar disponibilidad del técnico – diagrama de actividad
+|#FFF3E4|Servicio|
+|#E9F6EC|ServicioDAO|
+|Servicio|
+start
+:Recibir técnico y fecha;
+|ServicioDAO|
+:Contar servicios del técnico en el día;
+if (n >= MAX_SERVICIOS_DIA (4)?) then (sí)
+|Servicio|
+:Rechazar asignación por carga completa;
+|ServicioDAO|
+else (n < 4)
+|Servicio|
+:Confirmar disponibilidad del técnico;
+endif
+|ServicioDAO|
+stop
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam state {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+hide empty description
+title Estados – Consulta de clientes
+[*] --> ListadoCompleto : abrir Clientes / buscarClientes("")
+ListadoCompleto --> Validando : Buscar(criterio)
+Validando --> CriterioInvalido : [menos de 2 caracteres o caracteres no permitidos]
+Validando --> ConResultados : [coincidencias > 0] / paginar de 5 en 5
+Validando --> SinResultados : [coincidencias = 0]
+CriterioInvalido --> Validando : Buscar(nuevo criterio)
+SinResultados --> Validando : Buscar(nuevo criterio)
+ConResultados --> ConResultados : cambiar página
+ConResultados --> FichaCliente : Ver ficha / consultarCliente(id)
+FichaCliente --> [*]
+@enduml

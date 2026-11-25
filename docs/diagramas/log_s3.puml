@@ -1,0 +1,61 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam classAttributeIconSize 0
+hide circle
+title Modelo lógico – Módulo 03 (capa lógica)
+class Servicio {
+  {static} +TIPOS : array = ['Mantenimiento preventivo', 'Mantenimiento correctivo', …]
+  {static} +PRIORIDADES : array = ['Alta', 'Media', 'Baja']
+  {static} +ESTADOS : array = ['Pendiente', 'Programado', 'En proceso', 'Finalizado', '…]
+  {static} +MAX_SERVICIOS_DIA : array = 4
+  {static} +CAMPOS_EDITABLES : array = ['tipo', 'prioridad', 'descripcion', 'fecha_programada', …]
+  {static} +TRANSICIONES : array = [ 'Pendiente' => ['Cancelado'], 'Programado' => ['En proc…]
+  {static} +registrarServicio(datos: array, idUsuario: int) : int
+  {static} +consultarServicios(filtros: array) : array
+  {static} +consultarServicio(idServicio: int) : array
+  {static} +modificarServicio(idServicio: int, datos: array, idUsuario: int) : int
+  {static} +asignarTecnico(idServicio: int, idTecnico: int, fecha: string, motivo: string, idUsuario: int) : void
+  {static} +cambiarEstadoServicio(idServicio: int, nuevo: string, observacion: string, usuario: array) : void
+  {static} +consultarAgendaTecnico(idTecnico: int) : array
+  {static} +listarEquiposCliente(idCliente: int) : array
+  {static} -validarClienteEquipo(idCliente: int, idEquipo: int) : array
+  {static} -verificarCargaTecnico(idTecnico: int, fecha: string, idServicio: int) : void
+}
+class Validacion {
+  {static} +TIPOS_DOCUMENTO : array = ['CC', 'NIT', 'CE']
+  {static} +validarObligatorios(datos: array, campos: array) : array
+  {static} +validarLongitudes(datos: array, maximos: array) : array
+  {static} +validarDatosServicio(d: array) : array
+  {static} +validarCriterio(criterio: string) : ?string
+  {static} +validarRangoFechas(desde: ?string, hasta: ?string) : ?string
+  {static} +esFecha(f: string) : bool
+}
+class Usuario {
+  {static} +puedeEditar(u: ?array) : bool
+  {static} +esTecnico(u: ?array) : bool
+  {static} +listarTecnicos() : array
+}
+class Cliente {
+  {static} +CAMPOS_EDITABLES : array = ['razon_social', 'nombre_contacto', 'telefono', 'correo',…]
+  {static} +listarClientesActivos() : array
+}
+class ReglaNegocioException {
+  +errores : array
+  +__construct(string|array $errores) : void
+}
+ReglaNegocioException --|> RuntimeException
+class RuntimeException
+Servicio ..> Validacion : <<use>>
+Servicio ..> Usuario : esTecnico()
+Servicio ..> ReglaNegocioException : <<throw>>
+Validacion ..> Servicio : TIPOS, PRIORIDADES
+@enduml

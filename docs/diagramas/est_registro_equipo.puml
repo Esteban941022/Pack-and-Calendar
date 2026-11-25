@@ -1,0 +1,28 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam state {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+hide empty description
+title Estados – Registro de equipo
+[*] --> Diligenciando : Nuevo equipo
+Diligenciando --> Validando : Guardar / validarDatosEquipo()
+Validando --> ConErrores : [obligatorios, formato o fecha futura]
+Validando --> SerieDuplicada : [existeSerie(serie)]
+Validando --> ClienteInvalido : [cliente inactivo]
+ConErrores --> Diligenciando : corregir
+SerieDuplicada --> Diligenciando : corregir serie
+ClienteInvalido --> Diligenciando : elegir otro cliente
+Validando --> Registrado : [válido] / insertarEquipo(), auditar
+Registrado --> [*] : mostrar ficha
+@enduml

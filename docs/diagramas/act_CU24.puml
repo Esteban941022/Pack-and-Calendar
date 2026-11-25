@@ -1,0 +1,46 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU24 Consultar detalle del servicio – diagrama de actividad
+|#FFFFFF|Usuario|
+|#EAF1FB|Interfaz: servicios/index, servicios/ficha|
+|#EAF1FB|ServicioController|
+|#FFF3E4|Servicio|
+|#FFF3E4|Usuario|
+|#E9F6EC|ServicioDAO|
+|#E9F6EC|AuditoriaDAO|
+|Usuario|
+start
+:Seleccionar «Ver»;
+|ServicioController|
+:Recibir servicio seleccionado;
+|Servicio|
+:Consultar servicio;
+|ServicioDAO|
+:Consultar datos del servicio;
+if (servicio inexistente?) then (sí)
+|Interfaz: servicios/index, servicios/ficha|
+:Mostrar mensaje de servicio inexistente;
+stop
+else (no)
+endif
+|ServicioDAO|
+:Consultar historial de estados;
+:Consultar asignaciones;
+|AuditoriaDAO|
+:Consultar auditoría del servicio;
+|Usuario|
+:Listar técnicos activos;
+:Determinar acciones disponibles por rol;
+|Interfaz: servicios/index, servicios/ficha|
+:Mostrar detalle del servicio;
+stop
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU07 Cambiar estado del cliente – diagrama de actividad
+|#FFFFFF|Auxiliar administrativo|
+|#EAF1FB|Interfaz: clientes/form, clientes/ficha|
+|#EAF1FB|ClienteController|
+|#FFF3E4|Cliente|
+|#E9F6EC|ClienteDAO|
+|#E9F6EC|AuditoriaDAO|
+|Auxiliar administrativo|
+start
+:Seleccionar estado Activo/Inactivo y «Guardar cambios»;
+|ClienteController|
+:Recibir nuevo estado;
+|Cliente|
+:Modificar estado del cliente;
+:Validar estado permitido;
+if (estado no válido?) then (sí)
+|Interfaz: clientes/form, clientes/ficha|
+:Mostrar mensaje de estado inválido;
+stop
+else (no)
+endif
+|Cliente|
+:Detectar cambio de estado;
+|ClienteDAO|
+:Actualizar estado del cliente;
+|AuditoriaDAO|
+:Registrar cambio de estado en la auditoría;
+|Interfaz: clientes/form, clientes/ficha|
+:Mostrar ficha con el nuevo estado;
+stop
+@enduml

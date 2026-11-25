@@ -1,0 +1,38 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU27 Verificar disponibilidad del técnico – diagrama de secuencia
+autonumber "<b>0."
+box "Capa lógica (negocio)" #FFF3E4
+entity "Servicio" as SV
+end box
+box "Capa de persistencia" #E9F6EC
+participant "ServicioDAO" as SDAO
+participant "Driver" as DRV
+end box
+database "MySQL pack_and_calendar" as BD
+SV -> SV : verificarCargaTecnico(idTecnico, fecha, idServicio)
+SV -> SDAO : contarServiciosTecnicoDia(idTecnico, fecha, idServicio)
+SDAO --> SV : int
+SDAO -> DRV : consultarValor(sql, parámetros)
+DRV --> SDAO : n
+DRV -> BD : SELECT COUNT(*) FROM servicio WHERE id_tecnico=? AND fecha_programada=? AND estado IN ('Programado','En proceso')
+BD --> DRV : resultado
+alt n >= MAX_SERVICIOS_DIA (4)
+SV -> SV : throw ReglaNegocioException('El técnico ya tiene 4 servicios…')
+else n < 4
+SV --> SV : técnico disponible
+end
+@enduml

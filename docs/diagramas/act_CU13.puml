@@ -1,0 +1,49 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU13 Buscar equipo – diagrama de actividad
+|#FFFFFF|Usuario|
+|#EAF1FB|Interfaz: equipos/index|
+|#EAF1FB|EquipoController|
+|#FFF3E4|Equipo|
+|#FFF3E4|Validacion|
+|#E9F6EC|EquipoDAO|
+|Usuario|
+start
+:Digitar criterio, elegir estado y pulsar «Buscar»;
+|EquipoController|
+:Recibir criterio y estado;
+|Equipo|
+:Consultar equipos;
+|Validacion|
+:Validar criterio de búsqueda;
+if (criterio inválido?) then (sí)
+|Interfaz: equipos/index|
+:Mostrar mensaje de criterio inválido;
+stop
+else (no)
+endif
+|Validacion|
+|Equipo|
+:Validar estado del filtro;
+|EquipoDAO|
+:Buscar equipos por coincidencia parcial;
+if (sin resultados?) then (sí)
+|Interfaz: equipos/index|
+:Mostrar mensaje sin resultados;
+|EquipoDAO|
+else (con resultados)
+|Interfaz: equipos/index|
+:Mostrar listado de equipos;
+endif
+|EquipoDAO|
+stop
+@enduml

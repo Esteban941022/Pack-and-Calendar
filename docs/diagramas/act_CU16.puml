@@ -1,0 +1,46 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU16 Cambiar estado del equipo – diagrama de actividad
+|#FFFFFF|Auxiliar administrativo|
+|#EAF1FB|Interfaz: equipos/form, equipos/ficha|
+|#EAF1FB|EquipoController|
+|#FFF3E4|Equipo|
+|#E9F6EC|EquipoDAO|
+|#E9F6EC|AuditoriaDAO|
+|Auxiliar administrativo|
+start
+:Seleccionar nuevo estado y pulsar «Cambiar estado»;
+|EquipoController|
+:Recibir nuevo estado;
+|Equipo|
+:Cambiar estado del equipo;
+:Consultar estado actual;
+:Validar transición permitida;
+if (transición no permitida?) then (sí)
+|Interfaz: equipos/form, equipos/ficha|
+:Mostrar transición no permitida;
+stop
+else (no)
+endif
+|Equipo|
+if (nuevo = Dado de baja?) then (sí)
+:Dar de baja equipo (CU17);
+else (no)
+endif
+|EquipoDAO|
+:Actualizar estado del equipo;
+|AuditoriaDAO|
+:Registrar cambio de estado en la auditoría;
+|Interfaz: equipos/form, equipos/ficha|
+:Mostrar ficha con el nuevo estado;
+stop
+@enduml

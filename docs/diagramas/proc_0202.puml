@@ -1,0 +1,46 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Consultar equipo (HU-0202)
+|#FFF3E4|Técnico|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Técnico|
+start
+:Recibir reporte de falla;
+:Iniciar sesión en el sistema;
+:Abrir módulo Equipos;
+:Digitar código, serie o marca;
+:Seleccionar estado del equipo;
+|Sistema PACK AND CALENDAR|
+:Validar criterio de búsqueda;
+if (¿Criterio válido?) then (no)
+  :Mostrar mensaje de validación;
+  stop
+else (sí)
+endif
+:Buscar equipos por coincidencia;
+if (¿Hay resultados?) then (no)
+  :Mostrar mensaje sin resultados;
+  stop
+else (sí)
+endif
+:Mostrar listado de equipos;
+|Técnico|
+:Seleccionar equipo del listado;
+|Sistema PACK AND CALENDAR|
+:Cargar ficha técnica del equipo;
+:Mostrar cliente propietario;
+:Mostrar auditoría del equipo;
+|Técnico|
+:Verificar ubicación del equipo;
+:Planear atención del equipo;
+stop
+@enduml

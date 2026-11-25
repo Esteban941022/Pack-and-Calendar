@@ -1,0 +1,40 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Consultar equipos asociados (HU-0104)
+|#FFF3E4|Técnico|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Técnico|
+start
+:Recibir visita asignada;
+:Iniciar sesión en el sistema;
+:Buscar cliente de la visita;
+:Abrir ficha del cliente;
+:Seleccionar pestaña Equipos;
+|Sistema PACK AND CALENDAR|
+:Consultar equipos del cliente;
+:Contar equipos del cliente;
+if (¿Tiene equipos?) then (no)
+  :Mostrar mensaje sin equipos;
+  stop
+else (sí)
+endif
+:Mostrar listado de equipos;
+:Mostrar estado de cada equipo;
+|Técnico|
+:Seleccionar estado del filtro;
+|Sistema PACK AND CALENDAR|
+:Filtrar equipos por estado;
+|Técnico|
+:Revisar equipos en mantenimiento;
+:Preparar herramientas y repuestos;
+stop
+@enduml

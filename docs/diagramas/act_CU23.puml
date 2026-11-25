@@ -1,0 +1,51 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU23 Buscar servicio – diagrama de actividad
+|#FFFFFF|Usuario|
+|#EAF1FB|Interfaz: servicios/index|
+|#EAF1FB|ServicioController|
+|#FFF3E4|Servicio|
+|#FFF3E4|Validacion|
+|#FFF3E4|Usuario|
+|#E9F6EC|ServicioDAO|
+|Usuario|
+start
+:Digitar criterio, elegir filtros y pulsar «Buscar»;
+|ServicioController|
+:Recibir filtros de búsqueda;
+|Servicio|
+:Consultar servicios;
+|Validacion|
+:Validar criterio de búsqueda;
+:Validar rango de fechas;
+if (filtros inválidos?) then (sí)
+|Interfaz: servicios/index|
+:Mostrar mensaje de validación;
+stop
+else (no)
+endif
+|Validacion|
+|ServicioDAO|
+:Buscar servicios con filtros combinados;
+|Usuario|
+:Listar técnicos para el filtro;
+if (sin resultados?) then (sí)
+|Interfaz: servicios/index|
+:Mostrar mensaje sin resultados;
+|Usuario|
+else (con resultados)
+|Interfaz: servicios/index|
+:Mostrar listado de servicios;
+endif
+|Usuario|
+stop
+@enduml

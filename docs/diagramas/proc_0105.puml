@@ -1,0 +1,45 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Consultar historial del cliente (HU-0105)
+|#EAF1FB|Administrador|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Administrador|
+start
+:Iniciar sesión en el sistema;
+:Abrir ficha del cliente;
+:Seleccionar pestaña Historial;
+|Sistema PACK AND CALENDAR|
+:Consultar servicios del cliente;
+:Ordenar servicios por fecha;
+:Calcular total de servicios;
+:Identificar último servicio;
+if (¿Tiene servicios?) then (no)
+  :Mostrar mensaje sin servicios;
+  stop
+else (sí)
+endif
+:Mostrar historial del cliente;
+|Administrador|
+:Seleccionar tipo de servicio;
+:Digitar rango de fechas;
+|Sistema PACK AND CALENDAR|
+:Validar rango de fechas;
+if (¿Rango válido?) then (no)
+  :Mostrar error de rango;
+else (sí)
+  :Filtrar historial del cliente;
+endif
+|Administrador|
+:Analizar servicios repetidos;
+:Imprimir historial del cliente;
+stop
+@enduml

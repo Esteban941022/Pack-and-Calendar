@@ -1,0 +1,163 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+hide circle
+skinparam linetype ortho
+title Modelo relacional completo – pack_and_calendar (módulos 01 a 03)
+entity usuario {
+  {field} * <b>id_usuario</b> : INT <<PK>>
+  --
+  {field} * nombres : VARCHAR(60)
+  {field} * apellidos : VARCHAR(60)
+  {field} * correo : VARCHAR(100) <<UK>>
+  {field} * contrasena_hash : VARCHAR(255)
+  {field} * rol : VARCHAR(20)
+  {field} telefono : VARCHAR(10)
+  {field} * estado : VARCHAR(10)
+  {field} * fecha_creacion : DATETIME
+}
+entity cliente {
+  {field} * <b>id_cliente</b> : INT <<PK>>
+  --
+  {field} * tipo_documento : VARCHAR(3) <<UK>>
+  {field} * num_documento : VARCHAR(20) <<UK>>
+  {field} * razon_social : VARCHAR(100)
+  {field} nombre_contacto : VARCHAR(80)
+  {field} * telefono : VARCHAR(10)
+  {field} * correo : VARCHAR(100)
+  {field} * direccion : VARCHAR(120)
+  {field} * ciudad : VARCHAR(40)
+  {field} * estado : VARCHAR(10)
+  {field} * fecha_registro : DATETIME
+  {field} fecha_actualizacion : DATETIME
+  {field} * id_usuario_registro : INT <<FK>>
+}
+entity auditoria_cliente {
+  {field} * <b>id_auditoria</b> : INT <<PK>>
+  --
+  {field} * id_cliente : INT <<FK>>
+  {field} * id_usuario : INT <<FK>>
+  {field} * fecha : DATETIME
+  {field} * accion : VARCHAR(15)
+  {field} campo : VARCHAR(40)
+  {field} valor_anterior : VARCHAR(150)
+  {field} valor_nuevo : VARCHAR(150)
+}
+entity equipo {
+  {field} * <b>id_equipo</b> : INT <<PK>>
+  --
+  {field} * codigo : VARCHAR(12) <<UK>>
+  {field} * tipo : VARCHAR(50)
+  {field} * marca : VARCHAR(40)
+  {field} * modelo : VARCHAR(40)
+  {field} * num_serie : VARCHAR(40) <<UK>>
+  {field} ubicacion : VARCHAR(120)
+  {field} fecha_instalacion : DATE
+  {field} * estado : VARCHAR(20)
+  {field} motivo_baja : VARCHAR(200)
+  {field} id_cliente : INT <<FK>>
+  {field} * fecha_registro : DATETIME
+  {field} fecha_actualizacion : DATETIME
+  {field} * id_usuario_registro : INT <<FK>>
+}
+entity equipo_asociacion {
+  {field} * <b>id_asociacion</b> : INT <<PK>>
+  --
+  {field} * id_equipo : INT <<FK>>
+  {field} * id_cliente : INT <<FK>>
+  {field} * fecha_inicio : DATETIME
+  {field} fecha_fin : DATETIME
+  {field} * motivo : VARCHAR(200)
+  {field} * id_usuario : INT <<FK>>
+}
+entity auditoria_equipo {
+  {field} * <b>id_auditoria</b> : INT <<PK>>
+  --
+  {field} * id_equipo : INT <<FK>>
+  {field} * id_usuario : INT <<FK>>
+  {field} * fecha : DATETIME
+  {field} * accion : VARCHAR(15)
+  {field} campo : VARCHAR(40)
+  {field} valor_anterior : VARCHAR(200)
+  {field} valor_nuevo : VARCHAR(200)
+}
+entity servicio {
+  {field} * <b>id_servicio</b> : INT <<PK>>
+  --
+  {field} * codigo : VARCHAR(12) <<UK>>
+  {field} * tipo : VARCHAR(30)
+  {field} * prioridad : VARCHAR(5)
+  {field} * descripcion : VARCHAR(300)
+  {field} * fecha_solicitud : DATETIME
+  {field} fecha_programada : DATE
+  {field} * estado : VARCHAR(15)
+  {field} * id_cliente : INT <<FK>>
+  {field} id_equipo : INT <<FK>>
+  {field} id_tecnico : INT <<FK>>
+  {field} fecha_inicio : DATETIME
+  {field} fecha_fin : DATETIME
+  {field} trabajo_realizado : VARCHAR(500)
+  {field} motivo_cancelacion : VARCHAR(200)
+  {field} * id_usuario_registro : INT <<FK>>
+  {field} fecha_actualizacion : DATETIME
+}
+entity servicio_asignacion {
+  {field} * <b>id_asignacion</b> : INT <<PK>>
+  --
+  {field} * id_servicio : INT <<FK>>
+  {field} * id_tecnico : INT <<FK>>
+  {field} * fecha_asignacion : DATETIME
+  {field} * vigente : BOOLEAN
+  {field} motivo : VARCHAR(200)
+  {field} * id_usuario_asigna : INT <<FK>>
+}
+entity servicio_historial_estado {
+  {field} * <b>id_historial</b> : INT <<PK>>
+  --
+  {field} * id_servicio : INT <<FK>>
+  {field} estado_anterior : VARCHAR(15)
+  {field} * estado_nuevo : VARCHAR(15)
+  {field} * fecha : DATETIME
+  {field} observacion : VARCHAR(300)
+  {field} * id_usuario : INT <<FK>>
+}
+entity auditoria_servicio {
+  {field} * <b>id_auditoria</b> : INT <<PK>>
+  --
+  {field} * id_servicio : INT <<FK>>
+  {field} * id_usuario : INT <<FK>>
+  {field} * fecha : DATETIME
+  {field} * campo : VARCHAR(40)
+  {field} valor_anterior : VARCHAR(300)
+  {field} valor_nuevo : VARCHAR(300)
+}
+usuario ||--o{ cliente : id_usuario_registro
+cliente ||--o{ auditoria_cliente : id_cliente
+usuario ||--o{ auditoria_cliente : id_usuario
+cliente ||--o{ equipo : id_cliente (opcional)
+usuario ||--o{ equipo : id_usuario_registro
+equipo ||--o{ equipo_asociacion : id_equipo
+cliente ||--o{ equipo_asociacion : id_cliente
+usuario ||--o{ equipo_asociacion : id_usuario
+equipo ||--o{ auditoria_equipo : id_equipo
+usuario ||--o{ auditoria_equipo : id_usuario
+cliente ||--o{ servicio : id_cliente
+equipo ||--o{ servicio : id_equipo (opcional)
+usuario ||--o{ servicio : id_tecnico (opcional)
+usuario ||--o{ servicio : id_usuario_registro
+servicio ||--o{ servicio_asignacion : id_servicio
+usuario ||--o{ servicio_asignacion : id_tecnico
+usuario ||--o{ servicio_asignacion : id_usuario_asigna
+servicio ||--o{ servicio_historial_estado : id_servicio
+usuario ||--o{ servicio_historial_estado : id_usuario
+servicio ||--o{ auditoria_servicio : id_servicio
+usuario ||--o{ auditoria_servicio : id_usuario
+@enduml

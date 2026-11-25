@@ -1,0 +1,56 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam classAttributeIconSize 0
+hide circle
+title Modelo lógico – Módulo 02 (capa lógica)
+class Equipo {
+  {static} +ESTADOS : array = ['Operativo', 'En mantenimiento', 'Fuera de servicio', 'D…]
+  {static} +CAMPOS_EDITABLES : array = ['tipo', 'marca', 'modelo', 'ubicacion', 'fecha_instalaci…]
+  {static} +TRANSICIONES : array = [ 'Operativo' => ['En mantenimiento', 'Fuera de servicio'…]
+  {static} +registrarEquipo(datos: array, idUsuario: int) : int
+  {static} +consultarEquipos(criterio: string, estado: string) : array
+  {static} +consultarEquipo(idEquipo: int) : array
+  {static} +modificarEquipo(idEquipo: int, datos: array, idUsuario: int) : int
+  {static} +cambiarEstadoEquipo(idEquipo: int, nuevoEstado: string, motivo: string, idUsuario: int) : void
+  {static} +asociarEquipoCliente(idEquipo: int, idCliente: int, motivo: string, idUsuario: int) : void
+  {static} +consultarHistorialEquipo(idEquipo: int, tipo: string, desde: string, hasta: string) : array
+  {static} +listarAuditoria(idEquipo: int) : array
+}
+class Validacion {
+  {static} +TIPOS_DOCUMENTO : array = ['CC', 'NIT', 'CE']
+  {static} +validarObligatorios(datos: array, campos: array) : array
+  {static} +validarLongitudes(datos: array, maximos: array) : array
+  {static} +validarDatosEquipo(d: array, esEdicion: bool = false) : array
+  {static} +validarCriterio(criterio: string) : ?string
+  {static} +validarRangoFechas(desde: ?string, hasta: ?string) : ?string
+  {static} +esFecha(f: string) : bool
+}
+class Cliente {
+  {static} +CAMPOS_EDITABLES : array = ['razon_social', 'nombre_contacto', 'telefono', 'correo',…]
+  {static} +consultarEquiposAsociados(idCliente: int, estado: string) : array
+  {static} +listarClientesActivos() : array
+}
+class Usuario {
+  {static} +puedeEditar(u: ?array) : bool
+  {static} +esTecnico(u: ?array) : bool
+}
+class ReglaNegocioException {
+  +errores : array
+  +__construct(string|array $errores) : void
+}
+ReglaNegocioException --|> RuntimeException
+class RuntimeException
+Equipo ..> Validacion : <<use>>
+Equipo ..> ReglaNegocioException : <<throw>>
+Cliente ..> Equipo : ESTADOS
+Equipo ..> Cliente : cliente activo
+@enduml

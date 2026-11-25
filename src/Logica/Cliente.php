@@ -126,6 +126,18 @@ class Cliente
         return ['historial' => $filtrado, 'error' => $error, 'total' => count($completo), 'ultimo' => $completo[0]['fecha_servicio'] ?? null];
     }
 
+    /** Total de equipos asociados al cliente (pestaña Equipos de la ficha). */
+    public static function contarEquiposCliente(int $idCliente): int
+    {
+        return EquipoDAO::contarEquiposCliente($idCliente);
+    }
+
+    /** Auditoría de creación y modificaciones del cliente. */
+    public static function listarAuditoria(int $idCliente): array
+    {
+        return AuditoriaDAO::listarAuditoriaCliente($idCliente);
+    }
+
     public static function listarClientesActivos(): array
     {
         return ClienteDAO::listarClientesActivos();

@@ -3,8 +3,6 @@ namespace App\Presentacion;
 
 use App\Logica\Cliente;
 use App\Logica\ReglaNegocioException;
-use App\Persistencia\AuditoriaDAO;
-use App\Persistencia\EquipoDAO;
 
 /** ClienteController (capa de presentación) – Módulo 01. */
 class ClienteController extends Controller
@@ -44,8 +42,8 @@ class ClienteController extends Controller
     public function verCliente(): void
     {
         $cliente = $this->clienteOFallo();
-        $totalEquipos = EquipoDAO::contarEquiposCliente($cliente['id_cliente']);
-        $auditoria = AuditoriaDAO::listarAuditoriaCliente($cliente['id_cliente']);
+        $totalEquipos = Cliente::contarEquiposCliente($cliente['id_cliente']);
+        $auditoria = Cliente::listarAuditoria($cliente['id_cliente']);
         $this->mostrarVista('clientes/ficha', compact('cliente', 'totalEquipos', 'auditoria'));
     }
 

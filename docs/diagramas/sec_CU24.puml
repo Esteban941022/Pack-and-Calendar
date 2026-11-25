@@ -1,0 +1,59 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU24 Consultar detalle del servicio – diagrama de secuencia
+autonumber "<b>0."
+actor "Usuario" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "servicios/index" as V_svIdx
+boundary "servicios/ficha" as V_svFicha
+control "ServicioController" as SC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Servicio" as SV
+entity "Usuario" as US
+end box
+box "Capa de persistencia" #E9F6EC
+participant "ServicioDAO" as SDAO
+participant "Driver" as DRV
+participant "AuditoriaDAO" as ADAO
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_svIdx : Seleccionar «Ver»
+V_svIdx -> SC : GET servicios/ver(id)
+SC -> SV : consultarServicio(id)
+SV --> SC : array servicio
+SV -> SDAO : obtenerServicio(id)
+SDAO --> SV : ?array
+SDAO -> DRV : consultarFila(sql, parámetros)
+DRV --> SDAO : fila
+DRV -> BD : SELECT v.*, trabajo_realizado, motivo_cancelacion FROM v_servicio_detalle v …
+BD --> DRV : resultado
+opt servicio inexistente
+SC --> V_svIdx : «El servicio solicitado no existe»
+note over V_svIdx : terminar caso de uso
+end
+SV -> SDAO : listarHistorialEstados(id)
+SDAO --> SV : array
+SV -> SDAO : listarAsignaciones(id)
+SDAO --> SV : array
+SV -> ADAO : listarAuditoriaServicio(id)
+ADAO --> SV : array
+SC -> US : listarTecnicos()
+US --> SC : array
+V_svFicha -> US : puedeEditar(usuario), esTecnico(usuario)
+US --> V_svFicha : bool
+SC --> V_svFicha : detalle, paneles de asignación y estado, historiales
+@enduml

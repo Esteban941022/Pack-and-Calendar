@@ -1,0 +1,24 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam state {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+hide empty description
+title Estados – Equipo durante la atención del servicio
+[*] --> Operativo
+Operativo --> EnMantenimiento : servicio de mantenimiento pasa a En proceso
+EnMantenimiento --> Operativo : servicio Finalizado / trabajo_realizado registrado
+EnMantenimiento --> EnMantenimiento : servicio Cancelado [sin iniciar] / sin cambio
+Operativo --> Operativo : servicio de Diagnóstico, Asesoría o Instalación / sin cambio
+state "En mantenimiento" as EnMantenimiento
+@enduml

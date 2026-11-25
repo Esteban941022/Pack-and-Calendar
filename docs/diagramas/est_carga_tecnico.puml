@@ -1,0 +1,27 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam state {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+hide empty description
+title Estados – Carga diaria del técnico
+[*] --> Disponible : 0 servicios en la fecha
+Disponible --> ConCarga : asignar servicio [n < 4] / n = n + 1
+ConCarga --> ConCarga : asignar servicio [n + 1 < 4] / n = n + 1
+ConCarga --> Completo : asignar servicio [n + 1 = 4]
+Completo --> Completo : asignar servicio / rechazar «ya tiene 4 servicios»
+Completo --> ConCarga : reasignar, cancelar o finalizar [n - 1 > 0]
+ConCarga --> Disponible : reasignar o cancelar [n - 1 = 0]
+state "Con carga (1 a 3)" as ConCarga
+state "Completo (4)" as Completo
+@enduml

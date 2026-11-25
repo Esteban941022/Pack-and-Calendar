@@ -1,0 +1,54 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU13 Buscar equipo – diagrama de secuencia
+autonumber "<b>0."
+actor "Usuario" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "equipos/index" as V_eqIdx
+control "EquipoController" as EC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Equipo" as EQ
+control "Validacion" as VAL
+end box
+box "Capa de persistencia" #E9F6EC
+participant "EquipoDAO" as EDAO
+participant "Driver" as DRV
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_eqIdx : Digitar criterio, elegir estado y pulsar «Buscar»
+V_eqIdx -> EC : GET equipos(q, estado)
+EC -> EQ : consultarEquipos(criterio, estado)
+EQ --> EC : array
+EQ -> VAL : validarCriterio(criterio)
+VAL --> EQ : ?string error
+opt criterio inválido
+EC --> V_eqIdx : mensaje de validación
+note over V_eqIdx : terminar caso de uso
+end
+EQ -> EQ : in_array(estado, ESTADOS)
+EQ -> EDAO : buscarEquipos(criterio, estado)
+EDAO --> EQ : array
+EDAO -> DRV : consultarFilas(sql, parámetros)
+DRV --> EDAO : filas
+DRV -> BD : SELECT * FROM v_equipo_cliente WHERE (codigo|num_serie|marca|modelo|razon_social) LIKE ?
+BD --> DRV : resultado
+alt sin resultados
+EC --> V_eqIdx : «No se encontraron equipos…»
+else con resultados
+EC --> V_eqIdx : tabla de equipos
+end
+@enduml

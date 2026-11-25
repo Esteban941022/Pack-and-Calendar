@@ -1,0 +1,45 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam rectangle {
+BackgroundColor #EAF1FB
+BorderColor #12304F
+}
+skinparam rectangle<<menu>> {
+BackgroundColor #12304F
+FontColor #FFFFFF
+}
+skinparam rectangle<<form>> {
+BackgroundColor #FFF3E4
+}
+title Modelo de interfaz – mapa de navegación Módulo 01
+rectangle "Inicio de sesión\n(auth/login)" as L
+rectangle "Menú principal\n(layout por rol)" <<menu>> as M
+rectangle "Clientes: búsqueda y listado paginado\n(clientes/index)" as I
+rectangle "Registrar cliente\n(clientes/form)" <<form>> as F
+rectangle "Ficha del cliente – pestaña Datos\n+ auditoría (clientes/ficha)" as FI
+rectangle "Modificar cliente y estado\n(clientes/form edición)" <<form>> as E
+rectangle "Pestaña Equipos + filtro\n(clientes/equipos)" as EQ
+rectangle "Pestaña Historial + filtros\n(clientes/historial)" as H
+L --> M : credenciales válidas
+M --> I : Clientes
+M --> L : Salir
+I --> F : + Nuevo cliente [Admin/Aux]
+F --> FI : Guardar (válido)
+F --> I : Cancelar
+I --> FI : Ver ficha
+FI --> E : Modificar [Admin/Aux]
+E --> FI : Guardar cambios / Cancelar
+FI --> EQ : pestaña Equipos
+FI --> H : pestaña Historial
+EQ --> FI : pestaña Datos
+H --> FI : pestaña Datos
+@enduml

@@ -1,0 +1,50 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Modificar información del equipo (HU-0203)
+|#FFF3E4|Técnico|
+|#EAF1FB|Auxiliar administrativo|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Técnico|
+start
+:Detectar cambio en el equipo;
+:Reportar cambio de ubicación o estado;
+|Auxiliar administrativo|
+:Abrir ficha del equipo;
+:Seleccionar opción Modificar;
+|Sistema PACK AND CALENDAR|
+:Verificar equipo no dado de baja;
+:Cargar datos actuales del equipo;
+:Bloquear número de serie;
+|Auxiliar administrativo|
+if (¿Cambio de datos o de estado?) then (datos)
+  :Actualizar datos técnicos;
+  |Sistema PACK AND CALENDAR|
+  :Validar datos del equipo;
+  :Detectar campos modificados;
+  :Actualizar registro del equipo;
+else (estado)
+  |Auxiliar administrativo|
+  :Seleccionar nuevo estado;
+  :Digitar motivo de baja;
+  |Sistema PACK AND CALENDAR|
+  :Validar transición de estado;
+  if (¿Es baja?) then (sí)
+    :Validar motivo de baja;
+    :Cerrar asociación con cliente;
+  else (no)
+  endif
+  :Actualizar estado del equipo;
+endif
+:Registrar cambio en auditoría;
+:Mostrar confirmación de cambio;
+stop
+@enduml

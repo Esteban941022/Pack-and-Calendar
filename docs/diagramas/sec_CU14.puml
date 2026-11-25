@@ -1,0 +1,59 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU14 Consultar ficha del equipo – diagrama de secuencia
+autonumber "<b>0."
+actor "Usuario" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "equipos/index" as V_eqIdx
+boundary "equipos/ficha" as V_eqFicha
+control "EquipoController" as EC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Equipo" as EQ
+entity "Usuario" as US
+end box
+box "Capa de persistencia" #E9F6EC
+participant "EquipoDAO" as EDAO
+participant "Driver" as DRV
+participant "AuditoriaDAO" as ADAO
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_eqIdx : Seleccionar «Ver ficha»
+V_eqIdx -> EC : GET equipos/ver(id)
+EC -> EQ : consultarEquipo(id)
+EQ --> EC : array equipo
+EQ -> EDAO : obtenerEquipo(id)
+EDAO --> EQ : ?array
+EDAO -> DRV : consultarFila(sql, parámetros)
+DRV --> EDAO : fila
+DRV -> BD : SELECT * FROM v_equipo_cliente WHERE id_equipo = ?
+BD --> DRV : resultado
+opt equipo inexistente
+EC --> V_eqIdx : «El equipo solicitado no existe»
+note over V_eqIdx : terminar caso de uso
+end
+EC -> EQ : listarAuditoria(id)
+EQ --> EC : array
+EQ -> ADAO : listarAuditoriaEquipo(id)
+ADAO --> EQ : array
+ADAO -> DRV : consultarFilas(sql, parámetros)
+DRV --> ADAO : filas
+DRV -> BD : SELECT … FROM auditoria_equipo … ORDER BY fecha DESC
+BD --> DRV : resultado
+V_eqFicha -> US : puedeEditar(usuario)
+US --> V_eqFicha : bool
+EC --> V_eqFicha : ficha técnica, cliente («Sin asociar») y auditoría
+@enduml

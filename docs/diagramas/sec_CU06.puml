@@ -1,0 +1,72 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU06 Modificar información del cliente – diagrama de secuencia
+autonumber "<b>0."
+actor "Auxiliar administrativo" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "clientes/ficha" as V_cliFicha
+boundary "clientes/form" as V_cliForm
+control "ClienteController" as CC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Usuario" as US
+entity "Cliente" as CL
+control "Validacion" as VAL
+end box
+box "Capa de persistencia" #E9F6EC
+participant "Driver" as DRV
+participant "ClienteDAO" as CDAO
+participant "AuditoriaDAO" as ADAO
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_cliFicha : Seleccionar opción «Modificar»
+V_cliFicha -> CC : GET clientes/editar(id)
+CC -> US : puedeEditar(usuario)
+US --> CC : bool
+CC -> CL : consultarCliente(id)
+CL --> CC : array
+CC --> V_cliForm : form con documento bloqueado
+ACT -> V_cliForm : Cambiar datos y pulsar «Guardar cambios»
+V_cliForm -> CC : POST clientes/editar(id, datos)
+CC -> CL : modificarCliente(id, datos, idUsuario)
+CL --> CC : int cambios
+CL -> VAL : validarDatosCliente(datos, true)
+VAL --> CL : array errores
+opt hay errores
+CC --> V_cliForm : errores por campo
+note over V_cliFicha : terminar caso de uso
+end
+CL -> CL : detectarCambios(actual, datos)
+opt sin cambios
+CC --> V_cliFicha : «No se detectaron cambios»
+note over V_cliFicha : terminar caso de uso
+end
+CL -> DRV : iniciarTransaccion()
+DRV --> CL : void
+CL -> CDAO : actualizarCliente(id, campos)
+CDAO --> CL : void
+CDAO -> DRV : ejecutarConsulta(sql, parámetros)
+DRV --> CDAO : void
+DRV -> BD : UPDATE cliente SET …, fecha_actualizacion = NOW()
+BD --> DRV : ok
+loop por cada campo cambiado
+CL -> ADAO : registrarAuditoriaCliente(id, idUsuario, 'Modificacion', campo, anterior, nuevo)
+ADAO --> CL : void
+end
+CL -> DRV : confirmarTransaccion()
+DRV --> CL : void
+CC --> V_cliFicha : «Cliente actualizado correctamente (n campos)»
+@enduml

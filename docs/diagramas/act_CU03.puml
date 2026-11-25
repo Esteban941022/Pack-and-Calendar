@@ -1,0 +1,62 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU03 Registrar cliente – diagrama de actividad
+|#FFFFFF|Auxiliar administrativo|
+|#EAF1FB|Interfaz: clientes/index, clientes/form, clientes/ficha|
+|#EAF1FB|ClienteController|
+|#FFF3E4|Cliente|
+|#FFF3E4|Validacion|
+|#E9F6EC|ClienteDAO|
+|#E9F6EC|AuditoriaDAO|
+|Auxiliar administrativo|
+start
+:Seleccionar opción «Nuevo cliente»;
+|ClienteController|
+:Recibir solicitud de registro;
+:Verificar permiso del rol;
+if (rol Técnico?) then (sí)
+|Interfaz: clientes/index, clientes/form, clientes/ficha|
+:Mostrar mensaje de permiso denegado;
+stop
+else (no)
+endif
+|ClienteController|
+|Interfaz: clientes/index, clientes/form, clientes/ficha|
+:Mostrar formulario de registro;
+|Auxiliar administrativo|
+:Digitar datos del cliente y pulsar «Guardar»;
+|ClienteController|
+:Recibir datos del cliente;
+|Cliente|
+:Registrar cliente;
+|Validacion|
+:Validar datos del cliente (CU04);
+|ClienteDAO|
+:Verificar documento duplicado;
+if (hay errores o documento duplicado?) then (sí)
+|ClienteController|
+:Generar errores de validación;
+|Interfaz: clientes/index, clientes/form, clientes/ficha|
+:Mostrar errores junto a cada campo;
+stop
+else (no)
+endif
+|ClienteDAO|
+:Guardar cliente en estado Activo;
+|AuditoriaDAO|
+:Registrar creación en la auditoría;
+|ClienteController|
+:Preparar mensaje de confirmación;
+|Interfaz: clientes/index, clientes/form, clientes/ficha|
+:Mostrar ficha del cliente registrado;
+stop
+@enduml

@@ -1,0 +1,77 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU05 Consultar cliente – diagrama de secuencia
+autonumber "<b>0."
+actor "Usuario" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "clientes/index" as V_cliIdx
+boundary "clientes/ficha" as V_cliFicha
+control "ClienteController" as CC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Cliente" as CL
+control "Validacion" as VAL
+end box
+box "Capa de persistencia" #E9F6EC
+participant "ClienteDAO" as CDAO
+participant "Driver" as DRV
+participant "EquipoDAO" as EDAO
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_cliIdx : Digitar criterio y pulsar «Buscar»
+V_cliIdx -> CC : GET clientes(q, p)
+CC -> CL : consultarClientes(criterio, pagina, 5)
+CL --> CC : array filas,total,paginas
+CL -> VAL : validarCriterio(criterio)
+VAL --> CL : ?string error
+opt criterio inválido
+CC --> V_cliIdx : error de criterio
+note over V_cliIdx : terminar caso de uso
+end
+CL -> CDAO : contarClientes(criterio)
+CDAO --> CL : int
+CDAO -> DRV : consultarValor(sql, parámetros)
+DRV --> CDAO : n
+DRV -> BD : SELECT COUNT(*) … LIKE ?
+BD --> DRV : resultado
+CL -> CDAO : buscarClientes(criterio, 5, desplazamiento)
+CDAO --> CL : array
+CDAO -> DRV : consultarFilas(sql, parámetros)
+DRV --> CDAO : filas
+DRV -> BD : SELECT * FROM cliente WHERE … LIKE ? LIMIT 5 OFFSET ?
+BD --> DRV : resultado
+alt total = 0
+CC --> V_cliIdx : «No se encontraron clientes»
+note over V_cliIdx : terminar caso de uso
+else total > 0
+CC --> V_cliIdx : listado paginado
+end
+ACT -> V_cliIdx : Seleccionar «Ver ficha»
+V_cliIdx -> CC : GET clientes/ver(id)
+CC -> CL : consultarCliente(id)
+CL --> CC : array cliente
+CL -> CDAO : obtenerCliente(id)
+CDAO --> CL : ?array
+CDAO -> DRV : consultarFila(sql, parámetros)
+DRV --> CDAO : fila
+DRV -> BD : SELECT * FROM cliente WHERE id_cliente = ?
+BD --> DRV : resultado
+CC -> CL : contarEquiposCliente(id)
+CL --> CC : int
+CL -> EDAO : contarEquiposCliente(id)
+EDAO --> CL : int
+CC --> V_cliFicha : mostrarVista('clientes/ficha')
+@enduml

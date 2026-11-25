@@ -1,0 +1,63 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+hide methods
+hide circle
+title Modelo de dominio – Módulo 01 Gestión de clientes
+class Usuario {
+ nombres
+ apellidos
+ correo
+ rol
+ estado
+}
+class Cliente {
+ tipoDocumento
+ numDocumento
+ razonSocial
+ nombreContacto
+ telefono
+ correo
+ direccion
+ ciudad
+ estado
+ fechaRegistro
+}
+class AuditoriaCliente {
+ fecha
+ accion
+ campo
+ valorAnterior
+ valorNuevo
+}
+class Equipo {
+ codigo
+ tipo
+ marca
+ modelo
+ numSerie
+ ubicacion
+ estado
+}
+class Servicio {
+ fechaServicio
+ tipo
+ descripcion
+ estado
+}
+Usuario "1" -- "0..*" Cliente : registra >
+Usuario "1" -- "0..*" AuditoriaCliente : genera >
+Cliente "1" *-- "1..*" AuditoriaCliente : tiene >
+Cliente "1" -- "0..*" Equipo : posee >
+Cliente "1" -- "0..*" Servicio : recibe >
+Servicio "0..*" -- "0..1" Equipo : se presta a >
+Servicio "0..*" -- "0..1" Usuario : atiende <
+@enduml

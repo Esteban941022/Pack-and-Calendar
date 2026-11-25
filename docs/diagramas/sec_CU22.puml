@@ -1,0 +1,38 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU22 Validar datos del servicio – diagrama de secuencia
+autonumber "<b>0."
+box "Capa lógica (negocio)" #FFF3E4
+entity "Servicio" as SV
+control "Validacion" as VAL
+end box
+SV -> VAL : validarDatosServicio(datos)
+VAL --> SV : array errores
+VAL -> VAL : validarObligatorios(datos, [id_cliente, tipo, prioridad, descripcion])
+VAL -> VAL : in_array(tipo, Servicio::TIPOS), in_array(prioridad, PRIORIDADES)
+VAL -> VAL : mb_strlen(descripcion) >= 10
+opt tipo ≠ Asesoría y sin equipo
+VAL -> VAL : errores[id_equipo]
+end
+opt hay fecha programada
+VAL -> VAL : esFecha(f) y f >= hoy
+end
+alt hay errores
+VAL --> SV : errores por campo
+else sin errores
+VAL --> SV : []
+end
+@enduml

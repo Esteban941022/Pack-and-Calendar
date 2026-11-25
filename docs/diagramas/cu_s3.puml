@@ -1,0 +1,53 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+actor "Usuario" as U
+actor "Técnico" as T
+actor "Auxiliar administrativo" as AX
+actor "Administrador" as AD
+T -up-|> U
+AX -up-|> U
+AD -up-|> AX
+
+rectangle "PACK AND CALENDAR – Módulo 03 Gestión de servicios" {
+  usecase "CU21 Registrar solicitud de servicio" as C21
+  usecase "CU22 Validar datos del servicio" as C22
+  usecase "CU23 Buscar servicio" as C23
+  usecase "CU24 Consultar detalle del servicio" as C24
+  usecase "CU25 Modificar información del servicio" as C25
+  usecase "CU26 Asignar técnico responsable" as C26
+  usecase "CU27 Verificar disponibilidad del técnico" as C27
+  usecase "CU28 Reasignar técnico" as C28
+  usecase "CU29 Cambiar estado del servicio" as C29
+  usecase "CU30 Consultar agenda del técnico" as C30
+}
+U --> C23
+U --> C24
+T --> C29
+T --> C30
+AX --> C21
+AX --> C25
+AX --> C26
+AX --> C29
+AD --> C30
+C21 ..> C22 : <<include>>
+C25 ..> C22 : <<include>>
+C26 ..> C27 : <<include>>
+C28 ..> C27 : <<include>>
+C28 .up.> C26 : <<extend>>
+C24 .up.> C23 : <<extend>>
+@enduml

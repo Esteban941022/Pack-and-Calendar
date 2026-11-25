@@ -1,0 +1,28 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam state {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+hide empty description
+title Estados – Servicio
+[*] --> Pendiente : registrarServicio() / código SRV-NNNNNNN, historial
+Pendiente --> Programado : asignarTecnico() [técnico activo y carga < 4] / crear asignación vigente
+Programado --> Programado : reasignar [motivo >= 10] / cerrar asignación anterior
+Programado --> EnProceso : iniciar [técnico asignado] / fecha_inicio, equipo En mantenimiento
+EnProceso --> Finalizado : finalizar [trabajo >= 10] / fecha_fin, equipo Operativo
+Pendiente --> Cancelado : cancelar [motivo >= 10, no Técnico]
+Programado --> Cancelado : cancelar [motivo >= 10, no Técnico] / cerrar asignación
+state "En proceso" as EnProceso
+Finalizado --> [*]
+Cancelado --> [*]
+@enduml

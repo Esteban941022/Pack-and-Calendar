@@ -1,0 +1,75 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU18 Asociar equipo a cliente – diagrama de secuencia
+autonumber "<b>0."
+actor "Auxiliar administrativo" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "equipos/ficha" as V_eqFicha
+boundary "equipos/asociar" as V_eqAsoc
+control "EquipoController" as EC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Equipo" as EQ
+entity "Cliente" as CL
+end box
+box "Capa de persistencia" #E9F6EC
+participant "ClienteDAO" as CDAO
+participant "Driver" as DRV
+participant "EquipoDAO" as EDAO
+participant "AuditoriaDAO" as ADAO
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_eqFicha : Seleccionar opción «Asociar a cliente»
+V_eqFicha -> EC : GET equipos/asociar(id)
+EC -> EQ : consultarEquipo(id)
+EQ --> EC : array
+EC -> CL : listarClientesActivos()
+CL --> EC : array
+EC --> V_eqAsoc : lista de clientes activos sin el actual
+ACT -> V_eqAsoc : Seleccionar cliente y pulsar «Asociar»
+V_eqAsoc -> EC : POST equipos/asociar(id, id_cliente, motivo)
+EC -> EQ : asociarEquipoCliente(id, idCliente, motivo, idUsuario)
+EQ --> EC : void
+EQ -> CDAO : obtenerCliente(idCliente)
+CDAO --> EQ : ?array
+CDAO -> DRV : consultarFila(sql, parámetros)
+DRV --> CDAO : fila
+DRV -> BD : SELECT * FROM cliente WHERE id_cliente = ?
+BD --> DRV : resultado
+alt sin cliente, cliente inactivo, mismo cliente o equipo de baja
+EC --> V_eqAsoc : mensaje de error
+note over V_eqFicha : terminar caso de uso
+else equipo ya tiene cliente
+EQ --> EQ : ver CU19
+end
+EQ -> DRV : iniciarTransaccion()
+DRV --> EQ : void
+EQ -> EDAO : cerrarAsociacionVigente(id)
+EDAO --> EQ : void
+EQ -> EDAO : insertarAsociacion(id, idCliente, motivo, idUsuario)
+EDAO --> EQ : void
+EDAO -> DRV : ejecutarConsulta(sql, parámetros)
+DRV --> EDAO : void
+DRV -> BD : INSERT INTO equipo_asociacion (…)
+BD --> DRV : ok
+EQ -> EDAO : actualizarEquipo(id, {id_cliente})
+EDAO --> EQ : void
+EQ -> ADAO : registrarAuditoriaEquipo(id, idUsuario, 'Asociacion', 'id_cliente', anterior, nuevo)
+ADAO --> EQ : void
+EQ -> DRV : confirmarTransaccion()
+DRV --> EQ : void
+EC --> V_eqFicha : «Equipo asociado correctamente al cliente»
+@enduml

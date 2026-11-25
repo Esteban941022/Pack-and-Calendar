@@ -1,0 +1,56 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU26 Asignar técnico responsable – diagrama de actividad
+|#FFFFFF|Auxiliar administrativo|
+|#EAF1FB|Interfaz: servicios/ficha|
+|#EAF1FB|ServicioController|
+|#FFF3E4|Usuario|
+|#FFF3E4|Servicio|
+|#FFF3E4|Validacion|
+|#E9F6EC|ServicioDAO|
+|#E9F6EC|UsuarioDAO|
+|Auxiliar administrativo|
+start
+:Seleccionar técnico y fecha y pulsar «Asignar»;
+|ServicioController|
+:Recibir técnico y fecha;
+|Usuario|
+:Verificar permiso del rol;
+|Servicio|
+:Asignar técnico;
+|ServicioDAO|
+:Consultar servicio;
+|UsuarioDAO|
+:Verificar técnico activo;
+|Validacion|
+:Validar fecha programada;
+if (estado no asignable, técnico inválido o fecha inválida?) then (sí)
+|Interfaz: servicios/ficha|
+:Mostrar errores de asignación;
+stop
+|Validacion|
+else (el servicio ya tiene técnico)
+|Servicio|
+:Reasignar técnico (CU28);
+endif
+|Validacion|
+|Servicio|
+:Verificar disponibilidad del técnico (CU27);
+|ServicioDAO|
+:Cerrar asignación vigente;
+:Registrar asignación;
+:Programar servicio;
+:Registrar cambio a Programado;
+|Interfaz: servicios/ficha|
+:Mostrar servicio programado;
+stop
+@enduml

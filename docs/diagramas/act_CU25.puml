@@ -1,0 +1,73 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU25 Modificar información del servicio – diagrama de actividad
+|#FFFFFF|Auxiliar administrativo|
+|#EAF1FB|Interfaz: servicios/ficha, servicios/form|
+|#EAF1FB|ServicioController|
+|#FFF3E4|Usuario|
+|#FFF3E4|Servicio|
+|#FFF3E4|Validacion|
+|#E9F6EC|ServicioDAO|
+|#E9F6EC|AuditoriaDAO|
+|Auxiliar administrativo|
+start
+:Seleccionar opción «Modificar»;
+|ServicioController|
+:Recibir solicitud de modificación;
+|Usuario|
+:Verificar permiso del rol;
+|Servicio|
+:Cargar datos actuales del servicio;
+|Interfaz: servicios/ficha, servicios/form|
+:Mostrar formulario de modificación;
+|Auxiliar administrativo|
+:Cambiar datos y pulsar «Guardar cambios»;
+|ServicioController|
+:Recibir datos modificados;
+|Servicio|
+:Modificar servicio;
+|ServicioDAO|
+:Consultar estado actual;
+if (estado ∉ {Pendiente, Programado}?) then (sí)
+|Interfaz: servicios/ficha, servicios/form|
+:Mostrar mensaje de estado no editable;
+stop
+else (no)
+endif
+|ServicioDAO|
+|Validacion|
+:Validar datos del servicio (CU22);
+if (Programado y cambia la fecha?) then (sí)
+|Servicio|
+:Verificar disponibilidad del técnico (CU27);
+else (no)
+endif
+|Validacion|
+|Servicio|
+:Detectar campos modificados;
+if (sin cambios?) then (sí)
+|Interfaz: servicios/ficha, servicios/form|
+:Mostrar mensaje sin cambios;
+stop
+else (no)
+endif
+|Servicio|
+|ServicioDAO|
+:Actualizar servicio;
+while (por cada campo cambiado?) is (sí)
+|AuditoriaDAO|
+:Registrar cambio en la auditoría;
+endwhile (no)
+|Interfaz: servicios/ficha, servicios/form|
+:Mostrar confirmación;
+stop
+@enduml

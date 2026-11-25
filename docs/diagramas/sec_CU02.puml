@@ -1,0 +1,29 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU02 Cerrar sesión – diagrama de secuencia
+autonumber "<b>0."
+actor "Usuario" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "auth/login" as V_login
+boundary "layout (menú)" as V_layout
+control "AuthController" as AC
+end box
+ACT -> V_layout : Seleccionar opción «Salir»
+V_layout -> AC : GET logout
+AC -> AC : $_SESSION = []; session_destroy()
+AC -> AC : redirigir('login')
+V_login --> ACT : formulario de inicio de sesión
+@enduml

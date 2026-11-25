@@ -1,0 +1,81 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU03 Registrar cliente – diagrama de secuencia
+autonumber "<b>0."
+actor "Auxiliar administrativo" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "clientes/index" as V_cliIdx
+boundary "clientes/form" as V_cliForm
+boundary "clientes/ficha" as V_cliFicha
+control "ClienteController" as CC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Usuario" as US
+entity "Cliente" as CL
+control "Validacion" as VAL
+end box
+box "Capa de persistencia" #E9F6EC
+participant "ClienteDAO" as CDAO
+participant "Driver" as DRV
+participant "AuditoriaDAO" as ADAO
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_cliIdx : Seleccionar opción «Nuevo cliente»
+V_cliIdx -> CC : GET clientes/nuevo
+CC -> CC : exigirEdicion('clientes')
+CC -> US : puedeEditar(usuario)
+US --> CC : bool
+opt rol Técnico
+V_cliIdx --> ACT : «Su rol no tiene permiso…»
+note over V_cliIdx : terminar caso de uso
+end
+CC --> V_cliForm : mostrarVista('clientes/form')
+ACT -> V_cliForm : Digitar datos del cliente y pulsar «Guardar»
+V_cliForm -> CC : POST clientes/nuevo(datos)
+CC -> CL : registrarCliente(datos, idUsuario)
+CL --> CC : int idCliente
+CL -> VAL : validarDatosCliente(datos, false)
+VAL --> CL : array errores
+CL -> CDAO : existeDocumento(tipo, numero)
+CDAO --> CL : bool
+CDAO -> DRV : consultarValor(sql, parámetros)
+DRV --> CDAO : n
+DRV -> BD : SELECT COUNT(*) FROM cliente WHERE tipo_documento=? AND num_documento=?
+BD --> DRV : resultado
+opt hay errores o documento duplicado
+CL -> CC : throw ReglaNegocioException(errores)
+CC --> V_cliForm : mostrarVista(form, datos, errores)
+note over V_cliIdx : terminar caso de uso
+end
+CL -> DRV : iniciarTransaccion()
+DRV --> CL : void
+CL -> CDAO : insertarCliente(cliente, idUsuario)
+CDAO --> CL : int id
+CDAO -> DRV : ejecutarConsulta(sql, parámetros)
+DRV --> CDAO : void
+DRV -> BD : INSERT INTO cliente (…) VALUES (…)
+BD --> DRV : ok
+CL -> ADAO : registrarAuditoriaCliente(id, idUsuario, 'Creacion', null, null, documento)
+ADAO --> CL : void
+ADAO -> DRV : ejecutarConsulta(sql, parámetros)
+DRV --> ADAO : void
+DRV -> BD : INSERT INTO auditoria_cliente (…)
+BD --> DRV : ok
+CL -> DRV : confirmarTransaccion()
+DRV --> CL : void
+CC -> CC : mostrarMensaje('ok', 'Cliente registrado correctamente')
+CC --> V_cliFicha : redirigir('clientes/ver&id=…')
+@enduml

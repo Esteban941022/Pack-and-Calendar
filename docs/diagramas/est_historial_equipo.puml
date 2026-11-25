@@ -1,0 +1,29 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam state {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+hide empty description
+title Estados – Historial técnico del equipo
+[*] --> Consultando : abrir Historial técnico / listarHistorial()
+Consultando --> SinServicios : [total = 0]
+Consultando --> HistorialCompleto : [total > 0] / calcular indicadores
+HistorialCompleto --> Filtrado : Filtrar [rango válido] / listarHistorial(tipo, desde, hasta)
+HistorialCompleto --> RangoInvalido : Filtrar [desde > hasta] / mostrar error
+RangoInvalido --> HistorialCompleto : mostrar sin filtrar
+Filtrado --> SinCoincidencias : [0 filas]
+Filtrado --> HistorialCompleto : limpiar filtros
+SinCoincidencias --> HistorialCompleto : limpiar filtros
+SinServicios --> [*]
+HistorialCompleto --> [*]
+@enduml

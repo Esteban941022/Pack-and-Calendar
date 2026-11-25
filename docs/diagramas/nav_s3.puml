@@ -1,0 +1,47 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam rectangle {
+BackgroundColor #EAF1FB
+BorderColor #12304F
+}
+skinparam rectangle<<menu>> {
+BackgroundColor #12304F
+FontColor #FFFFFF
+}
+skinparam rectangle<<form>> {
+BackgroundColor #FFF3E4
+}
+title Modelo de interfaz – mapa de navegación Módulo 03
+rectangle "Menú principal" <<menu>> as M
+rectangle "Servicios: filtros por estado, tipo,\nprioridad, técnico y fechas (servicios/index)" as I
+rectangle "Registrar solicitud\n(servicios/form)" <<form>> as F
+rectangle "Detalle del servicio\n+ historial de estados, asignaciones, auditoría\n(servicios/ficha)" as D
+rectangle "Panel Asignar / reasignar técnico" <<form>> as A
+rectangle "Panel Actualizar estado" <<form>> as S
+rectangle "Modificar servicio\n(servicios/form edición)" <<form>> as E
+rectangle "Agenda técnica\n(servicios/agenda)" as G
+rectangle "Ficha del equipo\n(Módulo 02)" as EQ
+M --> I : Servicios [Admin/Aux]
+M --> G : Agenda técnica
+I --> F : + Nueva solicitud
+F --> D : Registrar (válido)
+I --> D : Ver
+D --> E : Modificar [Pendiente/Programado]
+E --> D : Guardar / Cancelar
+D --> A : Asignar
+A --> D : resultado
+D --> S : Actualizar estado
+S --> D : resultado
+G --> D : Atender
+D --> EQ : enlace al equipo
+EQ --> F : Solicitar servicio
+@enduml

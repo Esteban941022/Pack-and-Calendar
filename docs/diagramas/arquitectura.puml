@@ -1,0 +1,52 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam componentStyle rectangle
+skinparam rectangle {
+BorderColor #12304F
+}
+title Arquitectura de PACK AND CALENDAR – tres capas sobre el patrón MVC
+actor "Usuario\n(Administrador, Auxiliar, Técnico)" as U
+node "Navegador web\n(HTML5 + CSS3)" as NAV
+node "Servidor web Apache 2.4 (XAMPP) / PHP 8.2" as SRV {
+  component "public/index.php\nFront controller: sesión, autoload PSR-4,\ntabla de rutas, control de acceso" as FC
+  rectangle "Capa de presentación (App\\Presentacion + views)" #EAF1FB {
+    component "Controller (base)\nmostrarVista · mostrarMensaje\nredirigir · exigirEdicion" as CB
+    component "AuthController · ClienteController\nEquipoController · ServicioController" as CT
+    component "Vistas PHP\nlayout, auth, clientes/*,\nequipos/*, servicios/*" as VW
+  }
+  rectangle "Capa lógica (App\\Logica)" #FFF3E4 {
+    component "Usuario · Cliente\nEquipo · Servicio" as LN
+    component "Validacion\n(reglas de datos)" as VA
+    component "ReglaNegocioException\n(errores por campo)" as EX
+  }
+  rectangle "Capa de persistencia (App\\Persistencia)" #E9F6EC {
+    component "UsuarioDAO · ClienteDAO · EquipoDAO\nServicioDAO · AuditoriaDAO" as DAO
+    component "Driver\n(PDO, consultas preparadas,\ntransacciones)" as DRV
+  }
+  component "config/config.php\n(DSN, usuario, clave)" as CFG
+}
+database "MySQL 8\npack_and_calendar\n10 tablas · 3 vistas\nCHECK · FK · índices" as BD
+U --> NAV
+NAV --> FC : HTTP GET/POST\nindex.php?r=módulo/acción
+FC --> CT : enruta
+CT -up-|> CB
+CT --> LN : invoca reglas de negocio
+CT --> VW : datos para la vista
+VW --> NAV : HTML
+LN --> VA
+LN ..> EX : lanza
+EX ..> CT : captura y muestra
+LN --> DAO : solicita datos
+DAO --> DRV
+DRV --> CFG
+DRV --> BD : PDO_MySQL (utf8mb4)
+@enduml

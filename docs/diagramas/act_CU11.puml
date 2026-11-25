@@ -1,0 +1,78 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU11 Registrar equipo – diagrama de actividad
+|#FFFFFF|Auxiliar administrativo|
+|#EAF1FB|Interfaz: equipos/index, equipos/form, equipos/ficha|
+|#EAF1FB|EquipoController|
+|#FFF3E4|Usuario|
+|#FFF3E4|Cliente|
+|#FFF3E4|Equipo|
+|#FFF3E4|Validacion|
+|#E9F6EC|ClienteDAO|
+|#E9F6EC|EquipoDAO|
+|#E9F6EC|AuditoriaDAO|
+|Auxiliar administrativo|
+start
+:Seleccionar opción «Nuevo equipo»;
+|EquipoController|
+:Recibir solicitud de registro;
+|Usuario|
+:Verificar permiso del rol;
+if (rol Técnico?) then (sí)
+|Interfaz: equipos/index, equipos/form, equipos/ficha|
+:Mostrar mensaje de permiso denegado;
+stop
+else (no)
+endif
+|Usuario|
+|Cliente|
+:Listar clientes activos;
+|Interfaz: equipos/index, equipos/form, equipos/ficha|
+:Mostrar formulario de registro;
+|Auxiliar administrativo|
+:Digitar datos del equipo y pulsar «Guardar»;
+|EquipoController|
+:Recibir datos del equipo;
+|Equipo|
+:Registrar equipo;
+|Validacion|
+:Validar datos del equipo (CU12);
+|Equipo|
+:Normalizar número de serie;
+|EquipoDAO|
+:Verificar serie duplicada;
+|ClienteDAO|
+:Verificar cliente activo;
+if (hay errores, serie duplicada o cliente inactivo?) then (sí)
+|EquipoController|
+:Generar errores de validación;
+|Interfaz: equipos/index, equipos/form, equipos/ficha|
+:Mostrar errores junto a cada campo;
+stop
+else (no)
+endif
+|ClienteDAO|
+|EquipoDAO|
+:Generar código del equipo;
+:Guardar equipo en estado Operativo;
+|AuditoriaDAO|
+:Registrar creación en la auditoría;
+if (se eligió cliente?) then (sí)
+|EquipoDAO|
+:Registrar asociación inicial;
+else (no)
+endif
+|AuditoriaDAO|
+|Interfaz: equipos/index, equipos/form, equipos/ficha|
+:Mostrar ficha del equipo registrado;
+stop
+@enduml

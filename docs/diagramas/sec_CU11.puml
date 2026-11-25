@@ -1,0 +1,94 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU11 Registrar equipo – diagrama de secuencia
+autonumber "<b>0."
+actor "Auxiliar administrativo" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "equipos/index" as V_eqIdx
+boundary "equipos/form" as V_eqForm
+boundary "equipos/ficha" as V_eqFicha
+control "EquipoController" as EC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Usuario" as US
+entity "Cliente" as CL
+entity "Equipo" as EQ
+control "Validacion" as VAL
+end box
+box "Capa de persistencia" #E9F6EC
+participant "ClienteDAO" as CDAO
+participant "Driver" as DRV
+participant "EquipoDAO" as EDAO
+participant "AuditoriaDAO" as ADAO
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_eqIdx : Seleccionar opción «Nuevo equipo»
+V_eqIdx -> EC : GET equipos/nuevo
+EC -> US : puedeEditar(usuario)
+US --> EC : bool
+opt rol Técnico
+V_eqIdx --> ACT : «Su rol no tiene permiso…»
+note over V_eqIdx : terminar caso de uso
+end
+EC -> CL : listarClientesActivos()
+CL --> EC : array
+CL -> CDAO : listarClientesActivos()
+CDAO --> CL : array
+CDAO -> DRV : consultarFilas(sql, parámetros)
+DRV --> CDAO : filas
+DRV -> BD : SELECT … FROM cliente WHERE estado = 'Activo'
+BD --> DRV : resultado
+EC --> V_eqForm : mostrarVista('equipos/form')
+ACT -> V_eqForm : Digitar datos del equipo y pulsar «Guardar»
+V_eqForm -> EC : POST equipos/nuevo(datos)
+EC -> EQ : registrarEquipo(datos, idUsuario)
+EQ --> EC : int idEquipo
+EQ -> VAL : validarDatosEquipo(datos, false)
+VAL --> EQ : array errores
+EQ -> EQ : mb_strtoupper(trim(num_serie))
+EQ -> EDAO : existeSerie(serie)
+EDAO --> EQ : bool
+EDAO -> DRV : consultarValor(sql, parámetros)
+DRV --> EDAO : n
+DRV -> BD : SELECT COUNT(*) FROM equipo WHERE num_serie = ?
+BD --> DRV : resultado
+EQ -> CDAO : obtenerCliente(idCliente)
+CDAO --> EQ : ?array
+opt hay errores, serie duplicada o cliente inactivo
+EQ -> EC : throw ReglaNegocioException(errores)
+EC --> V_eqForm : formulario con errores
+note over V_eqIdx : terminar caso de uso
+end
+EQ -> DRV : iniciarTransaccion()
+DRV --> EQ : void
+EQ -> EDAO : generarCodigoEquipo()
+EDAO --> EQ : string 'EQ-NNNNNNN'
+EQ -> EDAO : insertarEquipo(equipo, idUsuario)
+EDAO --> EQ : int id
+EDAO -> DRV : ejecutarConsulta(sql, parámetros)
+DRV --> EDAO : void
+DRV -> BD : INSERT INTO equipo (…)
+BD --> DRV : ok
+EQ -> ADAO : registrarAuditoriaEquipo(id, idUsuario, 'Creacion', null, null, código/serie)
+ADAO --> EQ : void
+opt se eligió cliente
+EQ -> EDAO : insertarAsociacion(id, idCliente, 'Asociación inicial…', idUsuario)
+EDAO --> EQ : void
+end
+EQ -> DRV : confirmarTransaccion()
+DRV --> EQ : void
+EC --> V_eqFicha : «Equipo registrado correctamente»
+@enduml

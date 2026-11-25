@@ -1,0 +1,58 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU05 Consultar cliente – diagrama de actividad
+|#FFFFFF|Usuario|
+|#EAF1FB|Interfaz: clientes/index, clientes/ficha|
+|#EAF1FB|ClienteController|
+|#FFF3E4|Cliente|
+|#FFF3E4|Validacion|
+|#E9F6EC|ClienteDAO|
+|Usuario|
+start
+:Digitar criterio y pulsar «Buscar»;
+|ClienteController|
+:Recibir criterio de búsqueda;
+|Cliente|
+:Consultar clientes;
+|Validacion|
+:Validar criterio de búsqueda;
+if (criterio inválido?) then (sí)
+|Interfaz: clientes/index, clientes/ficha|
+:Mostrar mensaje de criterio inválido;
+stop
+else (no)
+endif
+|Validacion|
+|ClienteDAO|
+:Contar coincidencias;
+:Buscar clientes por coincidencia parcial;
+if (total = 0?) then (sí)
+|Interfaz: clientes/index, clientes/ficha|
+:Mostrar mensaje sin resultados;
+stop
+|ClienteDAO|
+else (total > 0)
+|Interfaz: clientes/index, clientes/ficha|
+:Mostrar listado paginado de clientes;
+endif
+|ClienteDAO|
+|Usuario|
+:Seleccionar «Ver ficha»;
+|ClienteController|
+:Recibir cliente seleccionado;
+|Cliente|
+:Consultar datos del cliente;
+:Contar equipos del cliente;
+|Interfaz: clientes/index, clientes/ficha|
+:Mostrar ficha del cliente;
+stop
+@enduml

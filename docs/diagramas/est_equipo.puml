@@ -1,0 +1,31 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam state {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+hide empty description
+title Estados – Equipo
+[*] --> Operativo : registrarEquipo() [serie única] / generar código EQ-NNNNNNN
+Operativo --> EnMantenimiento : cambiarEstadoEquipo() o servicio de mantenimiento En proceso
+EnMantenimiento --> Operativo : cambiarEstadoEquipo() o servicio Finalizado
+EnMantenimiento --> FueraDeServicio : cambiarEstadoEquipo() / auditar
+Operativo --> FueraDeServicio : cambiarEstadoEquipo() / auditar
+FueraDeServicio --> EnMantenimiento : cambiarEstadoEquipo() / auditar
+Operativo --> DadoDeBaja : dar de baja [motivo >= 10] / cerrar asociación, id_cliente = NULL
+FueraDeServicio --> DadoDeBaja : dar de baja [motivo >= 10] / cerrar asociación, id_cliente = NULL
+state "En mantenimiento" as EnMantenimiento
+state "Fuera de servicio" as FueraDeServicio
+state "Dado de baja" as DadoDeBaja
+DadoDeBaja : entry / bloquear modificación y asociación
+DadoDeBaja --> [*]
+@enduml

@@ -1,0 +1,35 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU10 Consultar auditoría del cliente – diagrama de actividad
+|#FFFFFF|Usuario|
+|#EAF1FB|Interfaz: clientes/index, clientes/ficha|
+|#EAF1FB|ClienteController|
+|#FFF3E4|Cliente|
+|Usuario|
+start
+:Seleccionar «Ver ficha» de un cliente;
+|ClienteController|
+:Recibir cliente seleccionado;
+|Cliente|
+:Consultar datos del cliente;
+if (cliente inexistente?) then (sí)
+|Interfaz: clientes/index, clientes/ficha|
+:Mostrar mensaje de cliente inexistente;
+stop
+else (no)
+endif
+|Cliente|
+:Consultar auditoría del cliente;
+|Interfaz: clientes/index, clientes/ficha|
+:Mostrar auditoría de cambios;
+stop
+@enduml

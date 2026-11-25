@@ -1,0 +1,44 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU19 Reasignar equipo a otro cliente – diagrama de actividad
+|#FFFFFF|Auxiliar administrativo|
+|#EAF1FB|Interfaz: equipos/asociar, equipos/ficha|
+|#EAF1FB|EquipoController|
+|#FFF3E4|Equipo|
+|#E9F6EC|EquipoDAO|
+|#E9F6EC|AuditoriaDAO|
+|Auxiliar administrativo|
+start
+:Seleccionar nuevo cliente, digitar motivo y «Asociar»;
+|EquipoController|
+:Recibir reasignación;
+|Equipo|
+:Procesar reasignación;
+:Identificar cliente actual;
+:Validar motivo de reasignación;
+if (motivo inválido?) then (sí)
+|Interfaz: equipos/asociar, equipos/ficha|
+:Mostrar mensaje de motivo obligatorio;
+stop
+else (no)
+endif
+|Equipo|
+|EquipoDAO|
+:Cerrar asociación anterior con fecha fin;
+:Registrar asociación vigente;
+:Actualizar cliente del equipo;
+|AuditoriaDAO|
+:Registrar reasignación en la auditoría;
+|Interfaz: equipos/asociar, equipos/ficha|
+:Mostrar equipo reasignado;
+stop
+@enduml

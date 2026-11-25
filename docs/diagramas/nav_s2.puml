@@ -1,0 +1,46 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam rectangle {
+BackgroundColor #EAF1FB
+BorderColor #12304F
+}
+skinparam rectangle<<menu>> {
+BackgroundColor #12304F
+FontColor #FFFFFF
+}
+skinparam rectangle<<form>> {
+BackgroundColor #FFF3E4
+}
+title Modelo de interfaz – mapa de navegación Módulo 02
+rectangle "Menú principal" <<menu>> as M
+rectangle "Equipos: búsqueda, filtro de estado\n(equipos/index)" as I
+rectangle "Registrar equipo\n(equipos/form)" <<form>> as F
+rectangle "Ficha técnica + auditoría\n(equipos/ficha)" as FI
+rectangle "Modificar datos\n+ panel Cambiar estado / baja\n(equipos/form edición)" <<form>> as E
+rectangle "Asociar / reasignar cliente\n(equipos/asociar)" <<form>> as A
+rectangle "Historial técnico + indicadores\n+ asociaciones (equipos/historial)" as H
+rectangle "Ficha del cliente\n(Módulo 01)" as C
+rectangle "Nueva solicitud de servicio\n(Módulo 03)" as S
+M --> I : Equipos
+I --> F : + Nuevo equipo [Admin/Aux]
+F --> FI : Guardar (válido)
+I --> FI : Ver ficha
+FI --> E : Modificar [no dado de baja]
+E --> FI : Guardar / Cambiar estado
+FI --> A : Asociar a cliente
+A --> FI : Asociar / Cancelar
+FI --> H : pestaña Historial técnico
+H --> FI : pestaña Datos
+FI --> C : enlace al cliente
+FI --> S : Solicitar servicio
+C --> FI : código del equipo (pestaña Equipos)
+@enduml

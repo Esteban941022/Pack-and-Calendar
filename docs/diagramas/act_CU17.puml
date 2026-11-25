@@ -1,0 +1,43 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU17 Dar de baja equipo – diagrama de actividad
+|#FFFFFF|Auxiliar administrativo|
+|#EAF1FB|Interfaz: equipos/form, equipos/ficha|
+|#EAF1FB|EquipoController|
+|#FFF3E4|Equipo|
+|#E9F6EC|EquipoDAO|
+|#E9F6EC|AuditoriaDAO|
+|Auxiliar administrativo|
+start
+:Seleccionar «Dado de baja», digitar motivo y confirmar;
+|EquipoController|
+:Recibir solicitud de baja;
+|Equipo|
+:Procesar baja del equipo;
+:Validar transición a baja;
+:Validar motivo de la baja;
+if (motivo con menos de 10 caracteres?) then (sí)
+|Interfaz: equipos/form, equipos/ficha|
+:Mostrar mensaje de motivo obligatorio;
+stop
+else (no)
+endif
+|Equipo|
+|EquipoDAO|
+:Cerrar asociación vigente con el cliente;
+:Registrar baja y liberar cliente;
+|AuditoriaDAO|
+:Registrar baja en la auditoría;
+|Interfaz: equipos/form, equipos/ficha|
+:Mostrar equipo dado de baja;
+stop
+@enduml

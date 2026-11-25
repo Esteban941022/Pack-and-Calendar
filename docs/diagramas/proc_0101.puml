@@ -1,0 +1,50 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Registrar cliente (HU-0101)
+|#F7F7F7|Cliente|
+|#EAF1FB|Auxiliar administrativo|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Cliente|
+start
+:Solicitar servicio a la empresa;
+:Entregar datos de identificación;
+|Auxiliar administrativo|
+:Iniciar sesión en el sistema;
+:Seleccionar opción Nuevo cliente;
+:Digitar tipo y número de documento;
+:Digitar datos de contacto y ubicación;
+:Enviar formulario de cliente;
+|Sistema PACK AND CALENDAR|
+:Validar campos obligatorios;
+:Validar formato de teléfono y correo;
+if (¿Datos válidos?) then (no)
+  :Mostrar errores por campo;
+  |Auxiliar administrativo|
+  :Corregir datos del cliente;
+  detach
+else (sí)
+endif
+:Verificar documento duplicado;
+if (¿Documento ya registrado?) then (sí)
+  :Rechazar registro duplicado;
+  |Auxiliar administrativo|
+  :Informar cliente existente;
+  stop
+else (no)
+endif
+:Guardar cliente en estado Activo;
+:Registrar creación en auditoría;
+:Mostrar ficha del cliente;
+|Auxiliar administrativo|
+:Confirmar registro al cliente;
+stop
+@enduml

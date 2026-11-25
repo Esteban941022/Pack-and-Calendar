@@ -1,0 +1,50 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+actor "Usuario" as U
+actor "Técnico" as T
+actor "Auxiliar administrativo" as AX
+actor "Administrador" as AD
+T -up-|> U
+AX -up-|> U
+AD -up-|> AX
+
+rectangle "PACK AND CALENDAR – Módulo 02 Gestión de equipos" {
+  usecase "CU11 Registrar equipo" as C11
+  usecase "CU12 Validar datos del equipo" as C12
+  usecase "CU13 Buscar equipo" as C13
+  usecase "CU14 Consultar ficha del equipo" as C14
+  usecase "CU15 Modificar información del equipo" as C15
+  usecase "CU16 Cambiar estado del equipo" as C16
+  usecase "CU17 Dar de baja equipo" as C17
+  usecase "CU18 Asociar equipo a cliente" as C18
+  usecase "CU19 Reasignar equipo a otro cliente" as C19
+  usecase "CU20 Consultar historial del equipo" as C20
+}
+U --> C13
+U --> C14
+U --> C20
+AX --> C11
+AX --> C15
+AX --> C18
+C11 ..> C12 : <<include>>
+C15 ..> C12 : <<include>>
+C16 .up.> C15 : <<extend>>
+C17 .up.> C16 : <<extend>>
+C19 .up.> C18 : <<extend>>
+C14 .up.> C13 : <<extend>>
+@enduml

@@ -1,0 +1,77 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+hide empty members
+skinparam class {
+BackgroundColor<<interfaz>> #EAF1FB
+BackgroundColor<<control>> #FFF3E4
+BackgroundColor<<entidad>> #E9F6EC
+}
+left to right direction
+title Modelo de análisis – Módulo 01
+package "Interfaz" {
+class "auth/login" <<interfaz>>
+class "clientes/index" <<interfaz>>
+class "clientes/form" <<interfaz>>
+class "clientes/ficha" <<interfaz>>
+class "clientes/equipos" <<interfaz>>
+class "clientes/historial" <<interfaz>>
+}
+package "Control" {
+class AuthController <<control>> {
+ iniciarSesion()
+ cerrarSesion()
+}
+class ClienteController <<control>> {
+ listarClientes()
+ registrarCliente()
+ verCliente()
+ modificarCliente()
+ consultarEquiposAsociados()
+ consultarHistorialCliente()
+}
+class Validacion <<control>> {
+ validarDatosCliente()
+ validarCriterio()
+ validarRangoFechas()
+}
+}
+package "Entidad" {
+class Usuario <<entidad>> {
+ iniciarSesion()
+ puedeEditar()
+}
+class Cliente <<entidad>> {
+ registrarCliente()
+ consultarClientes()
+ modificarCliente()
+ detectarCambios()
+ consultarEquiposAsociados()
+ consultarHistorialCliente()
+}
+class AuditoriaCliente <<entidad>>
+class Equipo <<entidad>>
+class Servicio <<entidad>>
+}
+"auth/login" --> AuthController
+"clientes/index" --> ClienteController
+"clientes/form" --> ClienteController
+"clientes/ficha" --> ClienteController
+"clientes/equipos" --> ClienteController
+"clientes/historial" --> ClienteController
+AuthController --> Usuario
+ClienteController --> Cliente
+ClienteController --> Usuario
+Cliente --> Validacion
+Cliente --> AuditoriaCliente
+Cliente --> Equipo
+Cliente --> Servicio
+@enduml

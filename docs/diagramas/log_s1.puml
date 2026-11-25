@@ -1,0 +1,53 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam classAttributeIconSize 0
+hide circle
+title Modelo lógico – Módulo 01 (capa lógica)
+class Usuario {
+  {static} +iniciarSesion(correo: string, clave: string) : ?array
+  {static} +puedeEditar(u: ?array) : bool
+  {static} +esTecnico(u: ?array) : bool
+}
+class Cliente {
+  {static} +CAMPOS_EDITABLES : array = ['razon_social', 'nombre_contacto', 'telefono', 'correo',…]
+  {static} +registrarCliente(datos: array, idUsuario: int) : int
+  {static} +consultarClientes(criterio: string, pagina: int, porPagina: int) : array
+  {static} +consultarCliente(idCliente: int) : array
+  {static} +detectarCambios(actual: array, nuevo: array) : array
+  {static} +modificarCliente(idCliente: int, datos: array, idUsuario: int) : int
+  {static} +consultarEquiposAsociados(idCliente: int, estado: string) : array
+  {static} +consultarHistorialCliente(idCliente: int, tipo: string, desde: string, hasta: string) : array
+  {static} +contarEquiposCliente(idCliente: int) : int
+  {static} +listarAuditoria(idCliente: int) : array
+  {static} +listarClientesActivos() : array
+  {static} -normalizarCliente(d: array) : array
+}
+class Validacion {
+  {static} +TIPOS_DOCUMENTO : array = ['CC', 'NIT', 'CE']
+  {static} +validarObligatorios(datos: array, campos: array) : array
+  {static} +validarLongitudes(datos: array, maximos: array) : array
+  {static} +validarDatosCliente(d: array, esEdicion: bool = false) : array
+  {static} +validarCriterio(criterio: string) : ?string
+  {static} +validarRangoFechas(desde: ?string, hasta: ?string) : ?string
+  {static} +esFecha(f: string) : bool
+}
+class ReglaNegocioException {
+  +errores : array
+  +__construct(string|array $errores) : void
+}
+ReglaNegocioException --|> RuntimeException
+class RuntimeException
+Cliente ..> Validacion : <<use>>
+Cliente ..> ReglaNegocioException : <<throw>>
+Usuario ..> ReglaNegocioException
+Cliente ..> Usuario : idUsuario
+@enduml

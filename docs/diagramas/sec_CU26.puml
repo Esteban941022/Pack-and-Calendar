@@ -1,0 +1,74 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU26 Asignar técnico responsable – diagrama de secuencia
+autonumber "<b>0."
+actor "Auxiliar administrativo" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "servicios/ficha" as V_svFicha
+control "ServicioController" as SC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Usuario" as US
+entity "Servicio" as SV
+control "Validacion" as VAL
+end box
+box "Capa de persistencia" #E9F6EC
+participant "ServicioDAO" as SDAO
+participant "UsuarioDAO" as UDAO
+participant "Driver" as DRV
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_svFicha : Seleccionar técnico y fecha y pulsar «Asignar»
+V_svFicha -> SC : POST servicios/asignar(id, id_tecnico, fecha_programada)
+SC -> US : puedeEditar(usuario)
+US --> SC : bool
+SC -> SV : asignarTecnico(id, idTecnico, fecha, motivo, idUsuario)
+SV --> SC : void
+SV -> SDAO : obtenerServicio(id)
+SDAO --> SV : ?array
+SV -> UDAO : obtenerPorId(idTecnico)
+UDAO --> SV : ?array
+UDAO -> DRV : consultarFila(sql, parámetros)
+DRV --> UDAO : fila
+DRV -> BD : SELECT * FROM usuario WHERE id_usuario = ?
+BD --> DRV : resultado
+SV -> VAL : esFecha(fecha) y fecha >= hoy
+VAL --> SV : bool
+alt estado no asignable, técnico inválido o fecha inválida
+SC --> V_svFicha : errores en el panel de asignación
+note over V_svFicha : terminar caso de uso
+else el servicio ya tiene técnico
+SV --> SV : ver CU28
+end
+SV -> SV : verificarCargaTecnico(idTecnico, fecha, id)
+SV -> DRV : iniciarTransaccion()
+DRV --> SV : void
+SV -> SDAO : cerrarAsignacionVigente(id)
+SDAO --> SV : void
+SV -> SDAO : insertarAsignacion(id, idTecnico, motivo, idUsuario)
+SDAO --> SV : void
+SDAO -> DRV : ejecutarConsulta(sql, parámetros)
+DRV --> SDAO : void
+DRV -> BD : INSERT INTO servicio_asignacion (…, vigente) VALUES (…, TRUE)
+BD --> DRV : ok
+SV -> SDAO : actualizarServicio(id, {id_tecnico, fecha_programada, estado: 'Programado'})
+SDAO --> SV : void
+SV -> SDAO : insertarHistorialEstado(id, 'Pendiente', 'Programado', 'Técnico asignado', idUsuario)
+SDAO --> SV : void
+SV -> DRV : confirmarTransaccion()
+DRV --> SV : void
+SC --> V_svFicha : «Técnico asignado: el servicio queda Programado»
+@enduml

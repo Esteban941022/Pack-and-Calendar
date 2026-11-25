@@ -1,0 +1,46 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Asignar empleado responsable (HU-0304)
+|#EAF1FB|Administrador|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|#FFF3E4|Técnico|
+|Administrador|
+start
+:Revisar servicios pendientes;
+:Abrir detalle del servicio;
+:Seleccionar técnico responsable;
+:Definir fecha programada;
+|Sistema PACK AND CALENDAR|
+:Verificar técnico activo;
+:Validar fecha programada;
+if (¿Servicio ya asignado?) then (sí)
+  |Administrador|
+  :Digitar motivo de reasignación;
+  |Sistema PACK AND CALENDAR|
+  :Validar motivo de reasignación;
+else (no)
+endif
+:Contar servicios del técnico;
+if (¿Técnico con 4 servicios ese día?) then (sí)
+  :Rechazar asignación por carga;
+  stop
+else (no)
+endif
+:Cerrar asignación anterior;
+:Registrar asignación vigente;
+:Programar servicio;
+:Registrar cambio de estado;
+|Técnico|
+:Consultar agenda técnica;
+:Confirmar visita programada;
+stop
+@enduml

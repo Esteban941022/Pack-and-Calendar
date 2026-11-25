@@ -1,0 +1,29 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam state {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+hide empty description
+title Estados – Formulario de cliente
+[*] --> Diligenciando : seleccionar Nuevo / Modificar
+Diligenciando --> Validando : seleccionar Guardar / validarDatosCliente()
+Validando --> ConErrores : [errores de campo]
+ConErrores --> Diligenciando : corregir datos
+Validando --> Duplicado : [documento existente]
+Duplicado --> Diligenciando : cambiar documento
+Validando --> SinCambios : [edición sin cambios]
+Validando --> Guardado : [válido] / insertar o actualizar, auditar
+SinCambios --> [*]
+Guardado --> [*] : mostrar ficha
+Diligenciando --> [*] : Cancelar
+@enduml

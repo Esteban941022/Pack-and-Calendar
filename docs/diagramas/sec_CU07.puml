@@ -1,0 +1,52 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU07 Cambiar estado del cliente – diagrama de secuencia
+autonumber "<b>0."
+actor "Auxiliar administrativo" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "clientes/form" as V_cliForm
+boundary "clientes/ficha" as V_cliFicha
+control "ClienteController" as CC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Cliente" as CL
+end box
+box "Capa de persistencia" #E9F6EC
+participant "ClienteDAO" as CDAO
+participant "Driver" as DRV
+participant "AuditoriaDAO" as ADAO
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_cliForm : Seleccionar estado Activo/Inactivo y «Guardar cambios»
+V_cliForm -> CC : POST clientes/editar(id, estado)
+CC -> CL : modificarCliente(id, {estado}, idUsuario)
+CL --> CC : int
+CL -> CL : in_array(estado, [Activo, Inactivo])
+opt estado no válido
+CC --> V_cliForm : «Estado no válido»
+note over V_cliForm : terminar caso de uso
+end
+CL -> CL : detectarCambios(actual, datos)
+CL -> CDAO : actualizarCliente(id, {estado})
+CDAO --> CL : void
+CDAO -> DRV : ejecutarConsulta(sql, parámetros)
+DRV --> CDAO : void
+DRV -> BD : UPDATE cliente SET estado = ?
+BD --> DRV : ok
+CL -> ADAO : registrarAuditoriaCliente(id, idUsuario, 'Modificacion', 'estado', anterior, nuevo)
+ADAO --> CL : void
+CC --> V_cliFicha : ficha con etiqueta de estado
+@enduml

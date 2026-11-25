@@ -1,0 +1,57 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU28 Reasignar técnico – diagrama de secuencia
+autonumber "<b>0."
+actor "Auxiliar administrativo" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "servicios/ficha" as V_svFicha
+control "ServicioController" as SC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Servicio" as SV
+end box
+box "Capa de persistencia" #E9F6EC
+participant "Driver" as DRV
+participant "ServicioDAO" as SDAO
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_svFicha : Seleccionar otro técnico, fecha y motivo y pulsar «Reasignar»
+V_svFicha -> SC : POST servicios/asignar(id, id_tecnico, fecha, motivo)
+SC -> SV : asignarTecnico(id, idTecnico, fecha, motivo, idUsuario)
+SV --> SC : void
+SV -> SV : id_tecnico actual != null
+SV -> SV : mismo técnico y fecha / mb_strlen(motivo) >= 10
+opt motivo inválido o sin cambios
+SC --> V_svFicha : mensaje en el motivo
+note over V_svFicha : terminar caso de uso
+end
+SV -> SV : verificarCargaTecnico(idTecnico, fecha, id)
+SV -> DRV : iniciarTransaccion()
+DRV --> SV : void
+SV -> SDAO : cerrarAsignacionVigente(id)
+SDAO --> SV : void
+SDAO -> DRV : ejecutarConsulta(sql, parámetros)
+DRV --> SDAO : void
+DRV -> BD : UPDATE servicio_asignacion SET vigente = FALSE
+BD --> DRV : ok
+SV -> SDAO : insertarAsignacion(id, idTecnico, motivo, idUsuario)
+SDAO --> SV : void
+SV -> SDAO : actualizarServicio(id, {id_tecnico, fecha_programada})
+SDAO --> SV : void
+SV -> DRV : confirmarTransaccion()
+DRV --> SV : void
+SC --> V_svFicha : «Técnico reasignado correctamente»
+@enduml

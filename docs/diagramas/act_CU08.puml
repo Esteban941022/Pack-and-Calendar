@@ -1,0 +1,45 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU08 Consultar equipos asociados – diagrama de actividad
+|#FFFFFF|Usuario|
+|#EAF1FB|Interfaz: clientes/ficha, clientes/equipos|
+|#EAF1FB|ClienteController|
+|#FFF3E4|Cliente|
+|#E9F6EC|EquipoDAO|
+|Usuario|
+start
+:Seleccionar pestaña «Equipos»;
+|ClienteController|
+:Recibir cliente y filtro de estado;
+|Cliente|
+:Consultar datos del cliente;
+:Consultar equipos asociados;
+:Validar estado del filtro;
+|EquipoDAO|
+:Listar equipos del cliente;
+:Contar equipos del cliente;
+if (total = 0?) then (sí)
+|Interfaz: clientes/ficha, clientes/equipos|
+:Mostrar mensaje sin equipos;
+stop
+|EquipoDAO|
+elseif (filtro sin coincidencias?) then (sí)
+|Interfaz: clientes/ficha, clientes/equipos|
+:Mostrar mensaje sin coincidencias;
+|EquipoDAO|
+else (con equipos)
+|Interfaz: clientes/ficha, clientes/equipos|
+:Mostrar equipos y total;
+endif
+|EquipoDAO|
+stop
+@enduml

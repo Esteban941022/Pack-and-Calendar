@@ -1,0 +1,75 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+hide empty members
+skinparam class {
+BackgroundColor<<interfaz>> #EAF1FB
+BackgroundColor<<control>> #FFF3E4
+BackgroundColor<<entidad>> #E9F6EC
+}
+left to right direction
+title Modelo de análisis – Módulo 02
+package "Interfaz" {
+class "equipos/index" <<interfaz>>
+class "equipos/form" <<interfaz>>
+class "equipos/ficha" <<interfaz>>
+class "equipos/asociar" <<interfaz>>
+class "equipos/historial" <<interfaz>>
+}
+package "Control" {
+class EquipoController <<control>> {
+ listarEquipos()
+ registrarEquipo()
+ verEquipo()
+ modificarEquipo()
+ asociarEquipo()
+ consultarHistorialEquipo()
+}
+class Validacion <<control>> {
+ validarDatosEquipo()
+ validarCriterio()
+ validarRangoFechas()
+}
+}
+package "Entidad" {
+class Equipo <<entidad>> {
+ registrarEquipo()
+ consultarEquipos()
+ consultarEquipo()
+ modificarEquipo()
+ cambiarEstadoEquipo()
+ asociarEquipoCliente()
+ consultarHistorialEquipo()
+}
+class Cliente <<entidad>> {
+ listarClientesActivos()
+}
+class Usuario <<entidad>> {
+ puedeEditar()
+}
+class AsociacionEquipo <<entidad>>
+class AuditoriaEquipo <<entidad>>
+class Servicio <<entidad>>
+}
+"equipos/index" --> EquipoController
+"equipos/form" --> EquipoController
+"equipos/ficha" --> EquipoController
+"equipos/asociar" --> EquipoController
+"equipos/historial" --> EquipoController
+EquipoController --> Equipo
+EquipoController --> Cliente
+EquipoController --> Usuario
+Equipo --> Validacion
+Equipo --> AsociacionEquipo
+Equipo --> AuditoriaEquipo
+Equipo --> Cliente
+Equipo --> Servicio
+@enduml

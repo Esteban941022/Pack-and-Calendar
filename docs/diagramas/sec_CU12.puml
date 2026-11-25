@@ -1,0 +1,38 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU12 Validar datos del equipo – diagrama de secuencia
+autonumber "<b>0."
+box "Capa lógica (negocio)" #FFF3E4
+entity "Equipo" as EQ
+control "Validacion" as VAL
+end box
+EQ -> VAL : validarDatosEquipo(datos, esEdicion)
+VAL --> EQ : array errores
+VAL -> VAL : validarObligatorios(datos, [tipo, marca, modelo, num_serie])
+opt es registro
+VAL -> VAL : preg_match('/^[A-Za-z0-9\-]{4,40}$/', serie)
+end
+opt hay fecha de instalación
+VAL -> VAL : esFecha(fecha_instalacion)
+VAL -> VAL : fecha_instalacion <= date('Y-m-d')
+end
+VAL -> VAL : validarLongitudes(datos, máximos)
+alt hay errores
+VAL --> EQ : errores por campo
+else sin errores
+VAL --> EQ : []
+end
+@enduml

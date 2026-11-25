@@ -1,0 +1,28 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU04 Validar datos del cliente – diagrama de actividad
+|#FFF3E4|Validacion|
+|Validacion|
+start
+:Recibir datos a validar;
+:Validar campos obligatorios;
+:Validar tipo y número de documento;
+:Validar formato del teléfono;
+:Validar formato del correo;
+:Validar longitudes máximas;
+if (hay errores?) then (sí)
+:Retornar errores por campo;
+else (sin errores)
+:Retornar validación exitosa;
+endif
+stop
+@enduml

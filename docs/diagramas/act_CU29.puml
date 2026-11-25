@@ -1,0 +1,63 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU29 Cambiar estado del servicio – diagrama de actividad
+|#FFFFFF|Técnico, Administrador, Auxiliar administrativo|
+|#EAF1FB|Interfaz: servicios/ficha|
+|#EAF1FB|ServicioController|
+|#FFF3E4|Servicio|
+|#FFF3E4|Usuario|
+|#E9F6EC|ServicioDAO|
+|#E9F6EC|EquipoDAO|
+|Técnico, Administrador, Auxiliar administrativo|
+start
+:Seleccionar nuevo estado, digitar observación y confirmar;
+|ServicioController|
+:Recibir nuevo estado;
+|Servicio|
+:Cambiar estado del servicio;
+|ServicioDAO|
+:Consultar estado actual;
+|Servicio|
+:Validar transición permitida;
+|Usuario|
+:Verificar rol del usuario;
+if (técnico no asignado o técnico cancelando?) then (sí)
+|Interfaz: servicios/ficha|
+:Mostrar rechazo por permisos;
+stop
+|Usuario|
+else (Finalizado/Cancelado sin observación ≥ 10)
+|Interfaz: servicios/ficha|
+:Mostrar observación obligatoria;
+stop
+endif
+|Usuario|
+if (nuevo = En proceso?) then (sí)
+|EquipoDAO|
+:Registrar inicio y poner equipo En mantenimiento;
+|Usuario|
+elseif (nuevo = Finalizado?) then (sí)
+|EquipoDAO|
+:Registrar fin, trabajo y equipo Operativo;
+|Usuario|
+else (nuevo = Cancelado)
+|ServicioDAO|
+:Registrar motivo y cerrar asignación;
+endif
+|Usuario|
+|ServicioDAO|
+:Actualizar estado del servicio;
+:Registrar cambio en el historial de estados;
+|Interfaz: servicios/ficha|
+:Mostrar servicio con el nuevo estado;
+stop
+@enduml

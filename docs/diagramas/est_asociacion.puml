@@ -1,0 +1,26 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam state {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+hide empty description
+title Estados – Asociación equipo–cliente
+[*] --> SinAsociar : registrarEquipo() [sin cliente]
+[*] --> Vigente : registrarEquipo() [con cliente activo] / insertarAsociacion()
+SinAsociar --> Vigente : asociarEquipoCliente() [cliente activo] / insertarAsociacion()
+Vigente --> Cerrada : reasignar [motivo >= 10] / fecha_fin = NOW()
+Vigente --> Cerrada : dar de baja el equipo / fecha_fin = NOW()
+Cerrada : entry / conservar en el histórico
+Cerrada --> [*]
+state "Sin asociar" as SinAsociar
+@enduml

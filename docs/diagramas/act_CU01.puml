@@ -1,0 +1,46 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU01 Iniciar sesión – diagrama de actividad
+|#FFFFFF|Usuario|
+|#EAF1FB|Interfaz: auth/login, layout (menú)|
+|#EAF1FB|AuthController|
+|#FFF3E4|Usuario|
+|#E9F6EC|UsuarioDAO|
+|Usuario|
+start
+:Digitar correo y contraseña;
+|AuthController|
+:Recibir credenciales;
+|Usuario|
+:Verificar credenciales;
+|UsuarioDAO|
+:Consultar usuario por correo;
+if (usuario activo y password_verify() = true?) then (sí)
+|AuthController|
+:Crear sesión del usuario;
+|Usuario|
+:Identificar rol del usuario;
+|AuthController|
+:Redirigir a la interfaz principal;
+|Interfaz: auth/login, layout (menú)|
+:Mostrar menú según el rol;
+|UsuarioDAO|
+else (credenciales inválidas o usuario inactivo)
+|AuthController|
+:Preparar mensaje de error;
+|Interfaz: auth/login, layout (menú)|
+:Mostrar mensaje de error;
+stop
+endif
+|UsuarioDAO|
+stop
+@enduml

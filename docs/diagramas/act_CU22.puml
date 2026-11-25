@@ -1,0 +1,34 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU22 Validar datos del servicio – diagrama de actividad
+|#FFF3E4|Validacion|
+|Validacion|
+start
+:Recibir datos a validar;
+:Validar campos obligatorios;
+:Validar tipo y prioridad;
+:Validar longitud de la descripción;
+if (tipo ≠ Asesoría y sin equipo?) then (sí)
+:Exigir equipo del servicio;
+else (no)
+endif
+if (hay fecha programada?) then (sí)
+:Validar fecha programada;
+else (no)
+endif
+if (hay errores?) then (sí)
+:Retornar errores por campo;
+else (sin errores)
+:Retornar validación exitosa;
+endif
+stop
+@enduml

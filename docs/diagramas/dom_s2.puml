@@ -1,0 +1,60 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+hide methods
+hide circle
+title Modelo de dominio – Módulo 02 Gestión de equipos
+class Usuario {
+ nombres
+ rol
+}
+class Cliente {
+ razonSocial
+ estado
+}
+class Equipo {
+ codigo
+ tipo
+ marca
+ modelo
+ numSerie
+ ubicacion
+ fechaInstalacion
+ estado
+ motivoBaja
+}
+class AsociacionEquipo {
+ fechaInicio
+ fechaFin
+ motivo
+}
+class AuditoriaEquipo {
+ fecha
+ accion
+ campo
+ valorAnterior
+ valorNuevo
+}
+class Servicio {
+ fechaServicio
+ tipo
+ descripcion
+ estado
+}
+Usuario "1" -- "0..*" Equipo : registra >
+Cliente "0..1" -- "0..*" Equipo : es propietario actual >
+Equipo "1" *-- "0..*" AsociacionEquipo : historial de propietarios >
+Cliente "1" -- "0..*" AsociacionEquipo : participa >
+Usuario "1" -- "0..*" AsociacionEquipo : registra >
+Equipo "1" *-- "1..*" AuditoriaEquipo : tiene >
+Usuario "1" -- "0..*" AuditoriaEquipo : genera >
+Equipo "0..1" -- "0..*" Servicio : recibe >
+@enduml

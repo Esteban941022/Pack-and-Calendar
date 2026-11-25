@@ -1,0 +1,68 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+hide methods
+hide circle
+title Modelo de dominio – Módulo 03 Gestión de servicios
+class Usuario {
+ nombres
+ rol
+}
+class Tecnico
+class Cliente {
+ razonSocial
+ estado
+}
+class Equipo {
+ codigo
+ estado
+}
+class Servicio {
+ codigo
+ tipo
+ prioridad
+ descripcion
+ fechaSolicitud
+ fechaProgramada
+ estado
+ fechaInicio
+ fechaFin
+ trabajoRealizado
+ motivoCancelacion
+}
+class AsignacionServicio {
+ fechaAsignacion
+ vigente
+ motivo
+}
+class HistorialEstadoServicio {
+ estadoAnterior
+ estadoNuevo
+ fecha
+ observacion
+}
+class AuditoriaServicio {
+ fecha
+ campo
+ valorAnterior
+ valorNuevo
+}
+Tecnico -up-|> Usuario
+Cliente "1" -- "0..*" Servicio : solicita >
+Equipo "0..1" -- "0..*" Servicio : es atendido en >
+Usuario "1" -- "0..*" Servicio : registra >
+Servicio "1" *-- "0..*" AsignacionServicio : tiene >
+Tecnico "1" -- "0..*" AsignacionServicio : es responsable >
+Tecnico "0..1" -- "0..*" Servicio : atiende >
+Servicio "1" *-- "1..*" HistorialEstadoServicio : registra >
+Servicio "1" *-- "0..*" AuditoriaServicio : tiene >
+Usuario "1" -- "0..*" HistorialEstadoServicio : cambia >
+@enduml

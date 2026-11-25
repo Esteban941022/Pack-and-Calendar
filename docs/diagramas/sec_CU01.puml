@@ -1,0 +1,53 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU01 Iniciar sesión – diagrama de secuencia
+autonumber "<b>0."
+actor "Usuario" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "auth/login" as V_login
+control "AuthController" as AC
+boundary "layout (menú)" as V_layout
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Usuario" as US
+end box
+box "Capa de persistencia" #E9F6EC
+participant "UsuarioDAO" as UDAO
+participant "Driver" as DRV
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_login : Digitar correo y contraseña
+V_login -> AC : POST login(correo, clave)
+AC -> US : iniciarSesion(correo, clave)
+US --> AC : ?array usuario
+US -> UDAO : obtenerPorCorreo(correo)
+UDAO --> US : ?array
+UDAO -> DRV : consultarFila(sql, parámetros)
+DRV --> UDAO : fila
+DRV -> BD : SELECT * FROM usuario WHERE correo = ?
+BD --> DRV : resultado
+alt usuario activo y password_verify() = true
+AC -> AC : session_regenerate_id(true)
+AC -> US : esTecnico(usuario)
+US --> AC : bool
+AC -> AC : redirigir('clientes' | 'servicios/agenda')
+AC --> V_layout : mostrarVista(menú según rol)
+else credenciales inválidas o usuario inactivo
+AC -> AC : mostrarVista('auth/login', error)
+V_login --> ACT : «Correo o contraseña incorrectos»
+note over V_login : terminar caso de uso
+end
+@enduml

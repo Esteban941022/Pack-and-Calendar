@@ -1,0 +1,174 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam classAttributeIconSize 0
+hide circle
+title Modelo físico – Módulo 03 (capa de persistencia y entidades persistentes)
+package "Persistencia (PHP / PDO)" {
+class Driver {
+  -conexion : ?PDO
+  {static} +establecerConexion() : PDO
+  {static} +ejecutarConsulta(sql: string, parametros: array = []) : PDOStatement
+  {static} +consultarFilas(sql: string, parametros: array = []) : array
+  {static} +consultarFila(sql: string, parametros: array = []) : ?array
+  {static} +consultarValor(sql: string, parametros: array = []) : mixed
+  {static} +ultimoId() : int
+  {static} +iniciarTransaccion() : void
+  {static} +confirmarTransaccion() : void
+  {static} +revertirTransaccion() : void
+}
+class ServicioDAO {
+  {static} +generarCodigoServicio() : string
+  {static} +insertarServicio(s: array, idUsuario: int) : int
+  {static} +buscarServicios(f: array) : array
+  {static} +obtenerServicio(idServicio: int) : ?array
+  {static} +actualizarServicio(idServicio: int, campos: array) : void
+  {static} +listarHistorial(columna: string, id: int, tipo: ?string, desde: ?string, hasta: ?string) : array
+  {static} +contarServiciosTecnicoDia(idTecnico: int, fecha: string, excluirServicio: int) : int
+  {static} +cerrarAsignacionVigente(idServicio: int) : void
+  {static} +insertarAsignacion(idServicio: int, idTecnico: int, motivo: ?string, idUsuario: int) : void
+  {static} +listarAsignaciones(idServicio: int) : array
+  {static} +insertarHistorialEstado(idServicio: int, anterior: ?string, nuevo: string, observacion: ?string, idUsuario: int) : void
+  {static} +listarHistorialEstados(idServicio: int) : array
+  {static} +listarAgendaTecnico(idTecnico: int) : array
+}
+class UsuarioDAO {
+  {static} +obtenerPorId(idUsuario: int) : ?array
+  {static} +listarTecnicosActivos() : array
+}
+class AuditoriaDAO {
+  {static} +registrarAuditoriaServicio(idServicio: int, idUsuario: int, campo: string, anterior: ?string, nuevo: ?string) : void
+  {static} +listarAuditoriaServicio(idServicio: int) : array
+}
+class EquipoDAO {
+  {static} +obtenerEquipo(idEquipo: int) : ?array
+  {static} +actualizarEquipo(idEquipo: int, campos: array) : void
+  {static} +listarEquiposCliente(idCliente: int, estado: string = '') : array
+}
+class ClienteDAO {
+  {static} +obtenerCliente(idCliente: int) : ?array
+}
+}
+package "MySQL 8 – pack_and_calendar" {
+class usuario <<tabla>> {
+  {field} <b>PK</b> id_usuario : INT
+  {field} nombres : VARCHAR(60)
+  {field} apellidos : VARCHAR(60)
+  {field} correo : VARCHAR(100)
+  {field} contrasena_hash : VARCHAR(255)
+  {field} rol : VARCHAR(20)
+  {field} telefono : VARCHAR(10) [0..1]
+  {field} estado : VARCHAR(10)
+  {field} fecha_creacion : DATETIME
+}
+class cliente <<tabla>> {
+  {field} <b>PK</b> id_cliente : INT
+  {field} tipo_documento : VARCHAR(3)
+  {field} num_documento : VARCHAR(20)
+  {field} razon_social : VARCHAR(100)
+  {field} nombre_contacto : VARCHAR(80) [0..1]
+  {field} telefono : VARCHAR(10)
+  {field} correo : VARCHAR(100)
+  {field} direccion : VARCHAR(120)
+  {field} ciudad : VARCHAR(40)
+  {field} estado : VARCHAR(10)
+  {field} fecha_registro : DATETIME
+  {field} fecha_actualizacion : DATETIME [0..1]
+  {field} <i>FK</i> id_usuario_registro : INT
+}
+class equipo <<tabla>> {
+  {field} <b>PK</b> id_equipo : INT
+  {field} codigo : VARCHAR(12)
+  {field} tipo : VARCHAR(50)
+  {field} marca : VARCHAR(40)
+  {field} modelo : VARCHAR(40)
+  {field} num_serie : VARCHAR(40)
+  {field} ubicacion : VARCHAR(120) [0..1]
+  {field} fecha_instalacion : DATE [0..1]
+  {field} estado : VARCHAR(20)
+  {field} motivo_baja : VARCHAR(200) [0..1]
+  {field} <i>FK</i> id_cliente : INT [0..1]
+  {field} fecha_registro : DATETIME
+  {field} fecha_actualizacion : DATETIME [0..1]
+  {field} <i>FK</i> id_usuario_registro : INT
+}
+class servicio <<tabla>> {
+  {field} <b>PK</b> id_servicio : INT
+  {field} codigo : VARCHAR(12)
+  {field} tipo : VARCHAR(30)
+  {field} prioridad : VARCHAR(5)
+  {field} descripcion : VARCHAR(300)
+  {field} fecha_solicitud : DATETIME
+  {field} fecha_programada : DATE [0..1]
+  {field} estado : VARCHAR(15)
+  {field} <i>FK</i> id_cliente : INT
+  {field} <i>FK</i> id_equipo : INT [0..1]
+  {field} <i>FK</i> id_tecnico : INT [0..1]
+  {field} fecha_inicio : DATETIME [0..1]
+  {field} fecha_fin : DATETIME [0..1]
+  {field} trabajo_realizado : VARCHAR(500) [0..1]
+  {field} motivo_cancelacion : VARCHAR(200) [0..1]
+  {field} <i>FK</i> id_usuario_registro : INT
+  {field} fecha_actualizacion : DATETIME [0..1]
+}
+class servicio_asignacion <<tabla>> {
+  {field} <b>PK</b> id_asignacion : INT
+  {field} <i>FK</i> id_servicio : INT
+  {field} <i>FK</i> id_tecnico : INT
+  {field} fecha_asignacion : DATETIME
+  {field} vigente : BOOLEAN
+  {field} motivo : VARCHAR(200) [0..1]
+  {field} <i>FK</i> id_usuario_asigna : INT
+}
+class servicio_historial_estado <<tabla>> {
+  {field} <b>PK</b> id_historial : INT
+  {field} <i>FK</i> id_servicio : INT
+  {field} estado_anterior : VARCHAR(15) [0..1]
+  {field} estado_nuevo : VARCHAR(15)
+  {field} fecha : DATETIME
+  {field} observacion : VARCHAR(300) [0..1]
+  {field} <i>FK</i> id_usuario : INT
+}
+class auditoria_servicio <<tabla>> {
+  {field} <b>PK</b> id_auditoria : INT
+  {field} <i>FK</i> id_servicio : INT
+  {field} <i>FK</i> id_usuario : INT
+  {field} fecha : DATETIME
+  {field} campo : VARCHAR(40)
+  {field} valor_anterior : VARCHAR(300) [0..1]
+  {field} valor_nuevo : VARCHAR(300) [0..1]
+}
+}
+ServicioDAO ..> Driver : <<use>>
+ServicioDAO ..> servicio : CRUD
+ServicioDAO ..> servicio_asignacion : CRUD
+ServicioDAO ..> servicio_historial_estado : CRUD
+UsuarioDAO ..> Driver : <<use>>
+UsuarioDAO ..> usuario : CRUD
+AuditoriaDAO ..> Driver : <<use>>
+AuditoriaDAO ..> auditoria_servicio : CRUD
+EquipoDAO ..> Driver : <<use>>
+EquipoDAO ..> equipo : CRUD
+ClienteDAO ..> Driver : <<use>>
+ClienteDAO ..> cliente : CRUD
+usuario "1" -- "0..*" cliente
+cliente "1" -- "0..*" equipo
+usuario "1" -- "0..*" equipo
+cliente "1" -- "0..*" servicio
+equipo "1" -- "0..*" servicio
+usuario "1" -- "0..*" servicio
+servicio "1" -- "0..*" servicio_asignacion
+usuario "1" -- "0..*" servicio_asignacion
+servicio "1" -- "0..*" servicio_historial_estado
+usuario "1" -- "0..*" servicio_historial_estado
+servicio "1" -- "0..*" auditoria_servicio
+usuario "1" -- "0..*" auditoria_servicio
+@enduml

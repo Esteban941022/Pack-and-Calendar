@@ -1,0 +1,52 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+actor "Usuario" as U
+actor "Técnico" as T
+actor "Auxiliar administrativo" as AX
+actor "Administrador" as AD
+T -up-|> U
+AX -up-|> U
+AD -up-|> AX
+
+rectangle "PACK AND CALENDAR – Módulo 01 Gestión de clientes" {
+  usecase "CU01 Iniciar sesión" as C1
+  usecase "CU02 Cerrar sesión" as C2
+  usecase "CU03 Registrar cliente" as C3
+  usecase "CU04 Validar datos del cliente" as C4
+  usecase "CU05 Consultar cliente" as C5
+  usecase "CU06 Modificar información del cliente" as C6
+  usecase "CU07 Cambiar estado del cliente" as C7
+  usecase "CU08 Consultar equipos asociados" as C8
+  usecase "CU09 Consultar historial del cliente" as C9
+  usecase "CU10 Consultar auditoría del cliente" as C10
+}
+U --> C1
+U --> C2
+U --> C5
+U --> C8
+U --> C9
+U --> C10
+AX --> C3
+AX --> C6
+C3 ..> C4 : <<include>>
+C6 ..> C4 : <<include>>
+C7 .up.> C6 : <<extend>>
+C8 .up.> C5 : <<extend>>
+C9 .up.> C5 : <<extend>>
+C10 .up.> C5 : <<extend>>
+@enduml

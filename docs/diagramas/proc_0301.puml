@@ -1,0 +1,45 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Registrar servicio (HU-0301)
+|#F7F7F7|Cliente|
+|#EAF1FB|Auxiliar administrativo|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Cliente|
+start
+:Reportar necesidad de servicio;
+:Describir falla del equipo;
+|Auxiliar administrativo|
+:Seleccionar opción Nueva solicitud;
+:Seleccionar cliente solicitante;
+|Sistema PACK AND CALENDAR|
+:Cargar equipos del cliente;
+|Auxiliar administrativo|
+:Seleccionar equipo afectado;
+:Seleccionar tipo de servicio;
+:Asignar prioridad del servicio;
+:Digitar descripción de la solicitud;
+|Sistema PACK AND CALENDAR|
+:Validar datos del servicio;
+:Verificar equipo del cliente;
+if (¿Datos válidos?) then (no)
+  :Mostrar errores por campo;
+  stop
+else (sí)
+endif
+:Generar código del servicio;
+:Guardar servicio en estado Pendiente;
+:Registrar estado inicial;
+:Mostrar detalle del servicio;
+|Auxiliar administrativo|
+:Informar código al cliente;
+stop
+@enduml

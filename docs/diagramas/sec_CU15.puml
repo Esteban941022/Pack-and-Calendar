@@ -1,0 +1,72 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU15 Modificar información del equipo – diagrama de secuencia
+autonumber "<b>0."
+actor "Auxiliar administrativo" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "equipos/ficha" as V_eqFicha
+boundary "equipos/form" as V_eqForm
+control "EquipoController" as EC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Usuario" as US
+entity "Equipo" as EQ
+control "Validacion" as VAL
+end box
+box "Capa de persistencia" #E9F6EC
+participant "Driver" as DRV
+participant "EquipoDAO" as EDAO
+participant "AuditoriaDAO" as ADAO
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_eqFicha : Seleccionar opción «Modificar»
+V_eqFicha -> EC : GET equipos/editar(id)
+EC -> US : puedeEditar(usuario)
+US --> EC : bool
+EC -> EQ : consultarEquipo(id)
+EQ --> EC : array
+EC --> V_eqForm : formulario con serie bloqueada
+ACT -> V_eqForm : Cambiar datos y pulsar «Guardar cambios»
+V_eqForm -> EC : POST equipos/editar(id, accion=datos)
+EC -> EQ : modificarEquipo(id, datos, idUsuario)
+EQ --> EC : int cambios
+opt equipo dado de baja
+EC --> V_eqForm : «Un equipo dado de baja no se puede modificar»
+note over V_eqFicha : terminar caso de uso
+end
+EQ -> VAL : validarDatosEquipo(datos, true)
+VAL --> EQ : array
+EQ -> EQ : comparar CAMPOS_EDITABLES
+opt sin cambios
+EC --> V_eqFicha : «No se detectaron cambios»
+note over V_eqFicha : terminar caso de uso
+end
+EQ -> DRV : iniciarTransaccion()
+DRV --> EQ : void
+EQ -> EDAO : actualizarEquipo(id, campos)
+EDAO --> EQ : void
+EDAO -> DRV : ejecutarConsulta(sql, parámetros)
+DRV --> EDAO : void
+DRV -> BD : UPDATE equipo SET …, fecha_actualizacion = NOW()
+BD --> DRV : ok
+loop por cada campo cambiado
+EQ -> ADAO : registrarAuditoriaEquipo(id, idUsuario, 'Modificacion', campo, anterior, nuevo)
+ADAO --> EQ : void
+end
+EQ -> DRV : confirmarTransaccion()
+DRV --> EQ : void
+EC --> V_eqFicha : «Equipo actualizado correctamente»
+@enduml

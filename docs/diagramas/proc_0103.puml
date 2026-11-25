@@ -1,0 +1,48 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Modificar información del cliente (HU-0103)
+|#F7F7F7|Cliente|
+|#EAF1FB|Auxiliar administrativo|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Cliente|
+start
+:Informar cambio de datos;
+|Auxiliar administrativo|
+:Buscar cliente en el sistema;
+:Abrir ficha del cliente;
+:Seleccionar opción Modificar;
+|Sistema PACK AND CALENDAR|
+:Verificar permiso del usuario;
+if (¿Rol autorizado?) then (no)
+  :Denegar modificación;
+  stop
+else (sí)
+endif
+:Cargar datos actuales del cliente;
+:Bloquear documento del cliente;
+|Auxiliar administrativo|
+:Actualizar datos de contacto;
+:Actualizar estado del cliente;
+:Confirmar cambios;
+|Sistema PACK AND CALENDAR|
+:Validar datos modificados;
+:Detectar campos modificados;
+if (¿Hay cambios?) then (no)
+  :Informar ausencia de cambios;
+  stop
+else (sí)
+endif
+:Actualizar registro del cliente;
+:Registrar cambios en auditoría;
+:Mostrar confirmación de actualización;
+stop
+@enduml

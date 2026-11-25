@@ -1,0 +1,26 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU02 Cerrar sesión – diagrama de actividad
+|#FFFFFF|Usuario|
+|#EAF1FB|Interfaz: auth/login, layout (menú)|
+|#EAF1FB|AuthController|
+|Usuario|
+start
+:Seleccionar opción «Salir»;
+|AuthController|
+:Recibir solicitud de salida;
+:Destruir sesión del usuario;
+:Redirigir al inicio de sesión;
+|Interfaz: auth/login, layout (menú)|
+:Mostrar formulario de inicio de sesión;
+stop
+@enduml

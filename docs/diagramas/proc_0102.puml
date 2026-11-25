@@ -1,0 +1,50 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Consultar cliente (HU-0102)
+|#F7F7F7|Cliente|
+|#EAF1FB|Auxiliar administrativo|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Cliente|
+start
+:Llamar para solicitar información;
+:Indicar nombre o documento;
+|Auxiliar administrativo|
+:Iniciar sesión en el sistema;
+:Abrir módulo Clientes;
+:Digitar criterio de búsqueda;
+|Sistema PACK AND CALENDAR|
+:Validar criterio de búsqueda;
+if (¿Criterio válido?) then (no)
+  :Mostrar mensaje de criterio inválido;
+  |Auxiliar administrativo|
+  :Corregir criterio de búsqueda;
+  detach
+else (sí)
+endif
+:Buscar clientes por coincidencia;
+if (¿Hay coincidencias?) then (no)
+  :Mostrar mensaje sin resultados;
+  |Auxiliar administrativo|
+  :Ofrecer registro del cliente;
+  stop
+else (sí)
+endif
+:Paginar listado de clientes;
+|Auxiliar administrativo|
+:Seleccionar cliente del listado;
+|Sistema PACK AND CALENDAR|
+:Cargar ficha del cliente;
+:Mostrar estado del cliente;
+|Auxiliar administrativo|
+:Confirmar datos al cliente;
+stop
+@enduml

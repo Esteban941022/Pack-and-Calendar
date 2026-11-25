@@ -1,0 +1,45 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Consultar historial del equipo (HU-0205)
+|#FFF3E4|Técnico|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Técnico|
+start
+:Recibir equipo con falla repetida;
+:Abrir ficha del equipo;
+:Seleccionar historial técnico;
+|Sistema PACK AND CALENDAR|
+:Consultar servicios del equipo;
+:Ordenar servicios por fecha;
+:Contar servicios correctivos;
+:Identificar último servicio;
+:Consultar asociaciones del equipo;
+if (¿Tiene servicios?) then (no)
+  :Mostrar mensaje sin servicios;
+else (sí)
+  :Mostrar historial técnico;
+endif
+|Técnico|
+:Seleccionar tipo de servicio;
+:Digitar rango de fechas;
+|Sistema PACK AND CALENDAR|
+:Validar rango de fechas;
+if (¿Rango válido?) then (sí)
+  :Filtrar historial del equipo;
+else (no)
+  :Mostrar error de rango;
+endif
+|Técnico|
+:Analizar fallas repetidas;
+:Recomendar reparación o reemplazo;
+stop
+@enduml

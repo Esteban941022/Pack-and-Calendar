@@ -1,0 +1,25 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam state {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+hide empty description
+title Estados – Cliente
+[*] --> Activo : registrarCliente() [datos válidos y documento único] / guardar, auditar Creación
+Activo --> Inactivo : modificarCliente(estado=Inactivo) / auditar Modificación
+Inactivo --> Activo : modificarCliente(estado=Activo) / auditar Modificación
+Activo --> Activo : modificarCliente() [hay cambios] / actualizar, auditar cada campo
+Activo : entry / disponible para equipos y servicios
+Inactivo : entry / excluido de listas de clientes activos
+Inactivo --> [*] : depuración de la base de datos [sin servicios]
+@enduml

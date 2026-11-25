@@ -1,0 +1,46 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Modificar información del servicio (HU-0303)
+|#F7F7F7|Cliente|
+|#EAF1FB|Auxiliar administrativo|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Cliente|
+start
+:Solicitar cambio del servicio;
+|Auxiliar administrativo|
+:Buscar servicio del cliente;
+:Abrir detalle del servicio;
+:Seleccionar opción Modificar;
+|Sistema PACK AND CALENDAR|
+:Verificar estado del servicio;
+if (¿Pendiente o Programado?) then (no)
+  :Rechazar modificación;
+  stop
+else (sí)
+endif
+:Cargar datos del servicio;
+|Auxiliar administrativo|
+:Cambiar prioridad o tipo;
+:Cambiar fecha o equipo;
+:Guardar cambios del servicio;
+|Sistema PACK AND CALENDAR|
+:Validar datos del servicio;
+if (¿Cambió la fecha de un programado?) then (sí)
+  :Verificar carga del técnico;
+else (no)
+endif
+:Detectar campos modificados;
+:Actualizar registro del servicio;
+:Registrar cambios en auditoría;
+:Mostrar confirmación de cambio;
+stop
+@enduml

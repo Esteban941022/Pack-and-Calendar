@@ -1,0 +1,41 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Consultar servicio (HU-0302)
+|#EAF1FB|Administrador|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Administrador|
+start
+:Revisar servicios del día;
+:Abrir módulo Servicios;
+:Digitar criterio de búsqueda;
+:Seleccionar estado y tipo;
+:Seleccionar técnico y fechas;
+|Sistema PACK AND CALENDAR|
+:Validar filtros de búsqueda;
+if (¿Filtros válidos?) then (no)
+  :Mostrar mensaje de validación;
+  stop
+else (sí)
+endif
+:Buscar servicios filtrados;
+:Ordenar servicios por fecha;
+:Mostrar listado de servicios;
+|Administrador|
+:Seleccionar servicio del listado;
+|Sistema PACK AND CALENDAR|
+:Cargar detalle del servicio;
+:Mostrar historial de estados;
+:Mostrar asignaciones del servicio;
+|Administrador|
+:Decidir acción sobre el servicio;
+stop
+@enduml

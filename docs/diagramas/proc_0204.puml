@@ -1,0 +1,47 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Asociar equipo a un cliente (HU-0204)
+|#F7F7F7|Cliente|
+|#EAF1FB|Administrador|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Cliente|
+start
+:Comprar o recibir equipo;
+:Solicitar traslado del equipo;
+|Administrador|
+:Abrir ficha del equipo;
+:Seleccionar opción Asociar;
+|Sistema PACK AND CALENDAR|
+:Consultar cliente actual;
+:Listar clientes activos;
+|Administrador|
+:Seleccionar cliente destino;
+:Digitar motivo de reasignación;
+|Sistema PACK AND CALENDAR|
+:Verificar cliente activo;
+:Verificar equipo no dado de baja;
+if (¿Equipo con cliente?) then (sí)
+  :Validar motivo de reasignación;
+  if (¿Motivo válido?) then (no)
+    :Mostrar motivo obligatorio;
+    stop
+  else (sí)
+  endif
+  :Cerrar asociación vigente;
+else (no)
+endif
+:Registrar nueva asociación;
+:Actualizar cliente del equipo;
+:Registrar asociación en auditoría;
+:Mostrar confirmación de asociación;
+stop
+@enduml

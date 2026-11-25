@@ -1,0 +1,34 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU12 Validar datos del equipo – diagrama de actividad
+|#FFF3E4|Validacion|
+|Validacion|
+start
+:Recibir datos a validar;
+:Validar campos obligatorios;
+if (es registro?) then (sí)
+:Validar formato de la serie;
+else (no)
+endif
+if (hay fecha de instalación?) then (sí)
+:Validar formato de la fecha;
+:Validar fecha no futura;
+else (no)
+endif
+:Validar longitudes máximas;
+if (hay errores?) then (sí)
+:Retornar errores por campo;
+else (sin errores)
+:Retornar validación exitosa;
+endif
+stop
+@enduml

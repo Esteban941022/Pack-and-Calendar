@@ -1,0 +1,59 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam ParticipantPadding 6
+skinparam BoxPadding 4
+skinparam sequence {
+LifeLineBorderColor #8A97A6
+ParticipantBorderColor #12304F
+ParticipantBackgroundColor #FFFFFF
+ActorBorderColor #12304F
+ArrowColor #12304F }
+title CU16 Cambiar estado del equipo – diagrama de secuencia
+autonumber "<b>0."
+actor "Auxiliar administrativo" as ACT
+box "Capa de presentación" #EAF1FB
+boundary "equipos/form" as V_eqForm
+boundary "equipos/ficha" as V_eqFicha
+control "EquipoController" as EC
+end box
+box "Capa lógica (negocio)" #FFF3E4
+entity "Equipo" as EQ
+end box
+box "Capa de persistencia" #E9F6EC
+participant "Driver" as DRV
+participant "EquipoDAO" as EDAO
+participant "AuditoriaDAO" as ADAO
+end box
+database "MySQL pack_and_calendar" as BD
+ACT -> V_eqForm : Seleccionar nuevo estado y pulsar «Cambiar estado»
+V_eqForm -> EC : POST equipos/editar(id, accion=estado, nuevo_estado, motivo)
+EC -> EQ : cambiarEstadoEquipo(id, nuevoEstado, motivo, idUsuario)
+EQ --> EC : void
+EQ -> EQ : consultarEquipo(id)
+EQ -> EQ : in_array(nuevo, TRANSICIONES[actual])
+opt transición no permitida
+EC --> V_eqForm : «No se permite pasar de X a Y»
+note over V_eqForm : terminar caso de uso
+end
+opt nuevo = Dado de baja
+EQ --> EQ : ver CU17
+end
+EQ -> DRV : iniciarTransaccion()
+DRV --> EQ : void
+EQ -> EDAO : actualizarEquipo(id, {estado})
+EDAO --> EQ : void
+EDAO -> DRV : ejecutarConsulta(sql, parámetros)
+DRV --> EDAO : void
+DRV -> BD : UPDATE equipo SET estado = ?
+BD --> DRV : ok
+EQ -> ADAO : registrarAuditoriaEquipo(id, idUsuario, 'Modificacion', 'estado', actual, nuevo)
+ADAO --> EQ : void
+EQ -> DRV : confirmarTransaccion()
+DRV --> EQ : void
+EC --> V_eqFicha : «Estado del equipo actualizado a …»
+@enduml

@@ -1,0 +1,65 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE }
+skinparam swimlaneWrapTitleWidth 160
+title CU06 Modificar información del cliente – diagrama de actividad
+|#FFFFFF|Auxiliar administrativo|
+|#EAF1FB|Interfaz: clientes/ficha, clientes/form|
+|#EAF1FB|ClienteController|
+|#FFF3E4|Usuario|
+|#FFF3E4|Cliente|
+|#FFF3E4|Validacion|
+|#E9F6EC|ClienteDAO|
+|#E9F6EC|AuditoriaDAO|
+|Auxiliar administrativo|
+start
+:Seleccionar opción «Modificar»;
+|ClienteController|
+:Recibir solicitud de modificación;
+|Usuario|
+:Verificar permiso del rol;
+|Cliente|
+:Cargar datos actuales del cliente;
+|Interfaz: clientes/ficha, clientes/form|
+:Mostrar formulario con documento bloqueado;
+|Auxiliar administrativo|
+:Cambiar datos y pulsar «Guardar cambios»;
+|ClienteController|
+:Recibir datos modificados;
+|Cliente|
+:Modificar cliente;
+|Validacion|
+:Validar datos del cliente (CU04);
+if (hay errores?) then (sí)
+|Interfaz: clientes/ficha, clientes/form|
+:Mostrar errores junto a cada campo;
+stop
+else (no)
+endif
+|Validacion|
+|Cliente|
+:Detectar campos modificados;
+if (sin cambios?) then (sí)
+|Interfaz: clientes/ficha, clientes/form|
+:Mostrar mensaje sin cambios;
+stop
+else (no)
+endif
+|Cliente|
+|ClienteDAO|
+:Actualizar cliente y fecha de actualización;
+while (por cada campo cambiado?) is (sí)
+|AuditoriaDAO|
+:Registrar valor anterior y nuevo en la auditoría;
+endwhile (no)
+|Interfaz: clientes/ficha, clientes/form|
+:Mostrar confirmación y auditoría;
+stop
+@enduml

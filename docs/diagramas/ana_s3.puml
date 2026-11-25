@@ -1,0 +1,79 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+hide empty members
+skinparam class {
+BackgroundColor<<interfaz>> #EAF1FB
+BackgroundColor<<control>> #FFF3E4
+BackgroundColor<<entidad>> #E9F6EC
+}
+left to right direction
+title Modelo de análisis – Módulo 03
+package "Interfaz" {
+class "servicios/index" <<interfaz>>
+class "servicios/form" <<interfaz>>
+class "servicios/ficha" <<interfaz>>
+class "servicios/agenda" <<interfaz>>
+}
+package "Control" {
+class ServicioController <<control>> {
+ listarServicios()
+ registrarServicio()
+ verServicio()
+ modificarServicio()
+ asignarTecnico()
+ cambiarEstadoServicio()
+ consultarAgenda()
+}
+class Validacion <<control>> {
+ validarDatosServicio()
+ validarCriterio()
+ validarRangoFechas()
+ esFecha()
+}
+}
+package "Entidad" {
+class Servicio <<entidad>> {
+ registrarServicio()
+ consultarServicios()
+ consultarServicio()
+ modificarServicio()
+ asignarTecnico()
+ cambiarEstadoServicio()
+ consultarAgendaTecnico()
+ verificarCargaTecnico()
+}
+class Usuario <<entidad>> {
+ puedeEditar()
+ esTecnico()
+ listarTecnicos()
+}
+class Cliente <<entidad>>
+class Equipo <<entidad>>
+class AsignacionServicio <<entidad>>
+class HistorialEstadoServicio <<entidad>>
+class AuditoriaServicio <<entidad>>
+}
+"servicios/index" --> ServicioController
+"servicios/form" --> ServicioController
+"servicios/ficha" --> ServicioController
+"servicios/agenda" --> ServicioController
+ServicioController --> Servicio
+ServicioController --> Usuario
+ServicioController --> Cliente
+Servicio --> Validacion
+Servicio --> Usuario
+Servicio --> Cliente
+Servicio --> Equipo
+Servicio --> AsignacionServicio
+Servicio --> HistorialEstadoServicio
+Servicio --> AuditoriaServicio
+@enduml

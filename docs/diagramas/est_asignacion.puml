@@ -1,0 +1,25 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #12304F
+skinparam class {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+HeaderBackgroundColor #EAF1FB
+}
+skinparam state {
+BackgroundColor #FFF7EE
+BorderColor #F28C28
+}
+hide empty description
+title Estados – Asignación de técnico
+[*] --> Vigente : asignarTecnico() / insertarAsignacion(vigente = TRUE)
+Vigente --> NoVigente : reasignar técnico [motivo] / cerrarAsignacionVigente()
+Vigente --> NoVigente : cancelar servicio / cerrarAsignacionVigente()
+Vigente --> Cumplida : servicio Finalizado
+state "No vigente" as NoVigente
+NoVigente --> [*]
+Cumplida --> [*]
+@enduml

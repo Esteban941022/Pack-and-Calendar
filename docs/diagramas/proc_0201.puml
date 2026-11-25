@@ -1,0 +1,53 @@
+@startuml
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam activity {
+BackgroundColor #FFFFFF
+BorderColor #12304F
+DiamondBorderColor #F28C28
+DiamondBackgroundColor #FFF7EE
+}
+title Proceso Registrar equipo (HU-0201)
+|#F7F7F7|Cliente|
+|#EAF1FB|Auxiliar administrativo|
+|#E9F6EC|Sistema PACK AND CALENDAR|
+|Cliente|
+start
+:Adquirir equipo industrial;
+:Entregar datos técnicos del equipo;
+|Auxiliar administrativo|
+:Iniciar sesión en el sistema;
+:Seleccionar opción Nuevo equipo;
+:Seleccionar tipo de equipo;
+:Digitar marca, modelo y serie;
+:Digitar ubicación e instalación;
+:Seleccionar cliente propietario;
+|Sistema PACK AND CALENDAR|
+:Validar datos del equipo;
+if (¿Datos válidos?) then (no)
+  :Mostrar errores por campo;
+  |Auxiliar administrativo|
+  :Corregir datos del equipo;
+  detach
+else (sí)
+endif
+:Normalizar número de serie;
+:Verificar serie duplicada;
+if (¿Serie existente?) then (sí)
+  :Rechazar equipo duplicado;
+  stop
+else (no)
+endif
+:Verificar cliente activo;
+:Generar código del equipo;
+:Guardar equipo en estado Operativo;
+if (¿Se eligió cliente?) then (sí)
+  :Registrar asociación inicial;
+else (no)
+endif
+:Registrar creación en auditoría;
+:Mostrar ficha del equipo;
+stop
+@enduml
