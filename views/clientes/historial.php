@@ -14,7 +14,7 @@
   <input type="hidden" name="r" value="clientes/historial"><input type="hidden" name="id" value="<?= $id ?>">
   <label class="inline">Tipo
     <select name="tipo"><option value="">Todos</option>
-      <?php foreach (\App\Models\Servicio::TIPOS as $t): ?><option <?= $tipo === $t ? 'selected' : '' ?>><?= $t ?></option><?php endforeach; ?>
+      <?php foreach (\App\Logica\Servicio::TIPOS as $t): ?><option <?= $tipo === $t ? 'selected' : '' ?>><?= $t ?></option><?php endforeach; ?>
     </select></label>
   <label class="inline">Desde <input type="date" name="desde" value="<?= e($desde) ?>"></label>
   <label class="inline">Hasta <input type="date" name="hasta" value="<?= e($hasta) ?>"></label>
@@ -32,7 +32,7 @@
   <?php foreach ($historial as $s): ?>
     <tr><td><?= fecha($s['fecha_servicio']) ?></td><td><?= e($s['tipo']) ?></td>
       <td><?= e($s['equipo_codigo'] ? $s['equipo_codigo'] . ' · ' . $s['equipo_tipo'] : '—') ?></td>
-      <td><?= e($s['descripcion']) ?></td><td><?= e($s['resp_nombres'] . ' ' . $s['resp_apellidos']) ?></td>
+      <td><?= e($s['descripcion']) ?></td><td><?= e($s['tecnico'] ?? '—') ?></td>
       <td><span class="tag <?= etiqueta($s['estado']) ?>"><?= e($s['estado']) ?></span></td></tr>
   <?php endforeach; ?>
   </tbody>

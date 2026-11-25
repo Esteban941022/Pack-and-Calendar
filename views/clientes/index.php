@@ -1,6 +1,6 @@
 <div class="head">
   <div><p class="crumb">Inicio › Clientes</p><h1>Clientes</h1></div>
-  <?php if (\App\Models\Usuario::puedeEditar($usuario)): ?>
+  <?php if (\App\Logica\Usuario::puedeEditar($usuario)): ?>
     <a class="btn primary" id="btn-nuevo" href="index.php?r=clientes/nuevo">+ Nuevo cliente</a>
   <?php endif; ?>
 </div>

@@ -10,10 +10,14 @@
 <?php if ($usuario): ?>
 <header class="top">
   <div class="brand">PACK <span>AND</span> CALENDAR</div>
+  <?php $mod = explode('/', $_GET['r'] ?? 'clientes')[0]; ?>
   <nav>
-    <a class="active" href="index.php?r=clientes">Clientes</a>
-    <a class="off" title="Sprint 02">Equipos</a>
-    <a class="off" title="Sprint 03">Servicios</a>
+    <?php if (!\App\Logica\Usuario::esTecnico($usuario)): ?>
+    <a class="<?= $mod === 'clientes' ? 'active' : '' ?>" href="index.php?r=clientes">Clientes</a>
+    <a class="<?= $mod === 'equipos' ? 'active' : '' ?>" href="index.php?r=equipos">Equipos</a>
+    <a class="<?= $mod === 'servicios' && ($_GET['r'] ?? '') !== 'servicios/agenda' ? 'active' : '' ?>" href="index.php?r=servicios">Servicios</a>
+    <?php endif; ?>
+    <a class="<?= ($_GET['r'] ?? '') === 'servicios/agenda' ? 'active' : '' ?>" href="index.php?r=servicios/agenda">Agenda técnica</a>
     <a class="off" title="Sprint 04">Calendario</a>
     <a class="off" title="Sprint 05">Mantenimientos</a>
   </nav>

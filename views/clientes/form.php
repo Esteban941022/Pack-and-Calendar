@@ -12,7 +12,7 @@ $accion = $edicion ? 'index.php?r=clientes/editar&id=' . (int)$datos['id_cliente
   <div class="cols">
     <label>Tipo de documento *
       <select name="tipo_documento"<?= $cls('tipo_documento') ?> <?= $edicion ? 'disabled' : '' ?>>
-        <?php foreach (\App\Core\Validacion::TIPOS_DOCUMENTO as $t): ?>
+        <?php foreach (\App\Logica\Validacion::TIPOS_DOCUMENTO as $t): ?>
           <option <?= ($datos['tipo_documento'] ?? '') === $t ? 'selected' : '' ?>><?= $t ?></option>
         <?php endforeach; ?>
       </select><?= $err('tipo_documento') ?></label>

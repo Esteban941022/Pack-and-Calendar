@@ -2,7 +2,7 @@
 <div class="head">
   <div><p class="crumb">Inicio › Clientes › Ficha</p>
     <h1><?= e($cliente['razon_social']) ?> <span class="tag <?= etiqueta($cliente['estado']) ?>"><?= e($cliente['estado']) ?></span></h1></div>
-  <?php if (\App\Models\Usuario::puedeEditar($usuario)): ?>
+  <?php if (\App\Logica\Usuario::puedeEditar($usuario)): ?>
     <a class="btn primary" id="btn-modificar" href="index.php?r=clientes/editar&id=<?= $id ?>">Modificar</a>
   <?php endif; ?>
 </div>
@@ -29,7 +29,7 @@
   <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Campo</th><th>Valor anterior</th><th>Valor nuevo</th></tr></thead>
   <tbody>
   <?php foreach ($auditoria as $a): ?>
-    <tr><td><?= fecha($a['fecha']) ?></td><td><?= e($a['usr_nombres'] . ' ' . $a['usr_apellidos']) ?></td>
+    <tr><td><?= fecha($a['fecha']) ?></td><td><?= e($a['usuario']) ?></td>
       <td><?= $a['accion'] === 'Creacion' ? 'Creación' : 'Modificación' ?></td><td><?= e($a['campo'] ?? '—') ?></td>
       <td><?= e($a['valor_anterior'] ?? '—') ?></td><td><?= e($a['valor_nuevo'] ?? '—') ?></td></tr>
   <?php endforeach; ?>

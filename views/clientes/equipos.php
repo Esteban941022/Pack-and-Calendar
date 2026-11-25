@@ -9,7 +9,7 @@
   <input type="hidden" name="r" value="clientes/equipos"><input type="hidden" name="id" value="<?= $id ?>">
   <label class="inline">Estado
     <select name="estado"><option value="">Todos</option>
-      <?php foreach (\App\Models\Equipo::ESTADOS as $s): ?><option <?= $estado === $s ? 'selected' : '' ?>><?= $s ?></option><?php endforeach; ?>
+      <?php foreach (\App\Logica\Equipo::ESTADOS as $s): ?><option <?= $estado === $s ? 'selected' : '' ?>><?= $s ?></option><?php endforeach; ?>
     </select></label>
   <button class="btn" type="submit">Filtrar</button>
   <span class="muted">Total de equipos del cliente: <strong><?= $total ?></strong></span>
@@ -23,7 +23,7 @@
   <thead><tr><th>Código</th><th>Tipo</th><th>Marca</th><th>Modelo</th><th>Serie</th><th>Ubicación</th><th>Estado</th></tr></thead>
   <tbody>
   <?php foreach ($equipos as $q): ?>
-    <tr><td><?= e($q['codigo']) ?></td><td><?= e($q['tipo']) ?></td><td><?= e($q['marca']) ?></td><td><?= e($q['modelo']) ?></td>
+    <tr><td><a href="index.php?r=equipos/ver&id=<?= $q['id_equipo'] ?>"><?= e($q['codigo']) ?></a></td><td><?= e($q['tipo']) ?></td><td><?= e($q['marca']) ?></td><td><?= e($q['modelo']) ?></td>
       <td><?= e($q['num_serie']) ?></td><td><?= e($q['ubicacion']) ?></td>
       <td><span class="tag <?= etiqueta($q['estado']) ?>"><?= e($q['estado']) ?></span></td></tr>
   <?php endforeach; ?>

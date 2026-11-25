@@ -45,3 +45,13 @@ input[readonly],select[disabled]{background:#eef1f4;color:#555}
 .kpi span{display:block;color:var(--muted);font-size:12px}.kpi strong{font-size:20px;color:var(--navy)}
 @media(max-width:720px){.cols{grid-template-columns:1fr}.cols .wide{grid-column:auto}.top nav{display:none}}
 @media print{.top,.tabs,.search,.btn{display:none}}
+.data.two{grid-template-columns:160px 1fr 160px 1fr}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+textarea{font:inherit;padding:8px 10px;border:1px solid #c4ccd6;border-radius:6px;min-height:70px;resize:vertical}
+.panel h3{margin:0 0 10px;font-size:14px;color:var(--navy)}
+.panel form{display:flex;flex-direction:column;gap:10px}
+.tag.neutral{background:#eceff3;color:#555}
+.tag.prio-Alta{background:#fdecec;color:var(--bad)}.tag.prio-Media{background:#fdf3e1;color:var(--warn)}.tag.prio-Baja{background:#e8f0fb;color:#1d4f91}
+.btn.danger{background:#fff;border-color:var(--bad);color:var(--bad)}
+.note{font-size:12px;color:var(--muted);margin:0}
+@media(max-width:720px){.grid-2{grid-template-columns:1fr}.data.two{grid-template-columns:140px 1fr}}
