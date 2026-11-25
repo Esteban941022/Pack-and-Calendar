@@ -3,7 +3,9 @@ $err = fn($c) => isset($errores[$c]) ? '<span class="err">' . e($errores[$c]) . 
 $cls = fn($c) => isset($errores[$c]) ? ' class="invalid"' : '';
 $id = (int)($datos['id_equipo'] ?? 0);
 $accion = $edicion ? "index.php?r=equipos/editar&id=$id" : 'index.php?r=equipos/nuevo';
-$tipos = ['Selladora', 'Empacadora', 'Etiquetadora', 'Envolvedora', 'Dosificadora', 'Codificadora', 'Otro'];
+$tipos = ['Banda transportadora', 'Dosificadora', 'Empacadora vertical', 'Encartonadora', 'Etiquetadora', 'Inyectora de plástico',
+          'Pasteurizador', 'Selladora de bandejas', 'Termoformadora', 'Otro'];
+if (($datos['tipo'] ?? '') !== '' && !in_array($datos['tipo'], $tipos, true)) { $tipos[] = $datos['tipo']; }
 ?>
 <div class="head"><div><p class="crumb">Inicio › Equipos › <?= $edicion ? 'Modificar' : 'Nuevo' ?></p>
   <h1><?= $edicion ? 'Modificar equipo ' . e($datos['codigo']) : 'Registrar equipo' ?></h1></div></div>

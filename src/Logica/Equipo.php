@@ -132,6 +132,7 @@ class Equipo
             $campos = ['estado' => $nuevoEstado];
             if ($nuevoEstado === 'Dado de baja') {
                 $campos['motivo_baja'] = trim($motivo);
+                $campos['id_cliente'] = null;   // la baja libera el equipo del cliente
                 EquipoDAO::cerrarAsociacionVigente($idEquipo);
             }
             EquipoDAO::actualizarEquipo($idEquipo, $campos);
