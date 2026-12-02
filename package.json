@@ -1,0 +1,16 @@
+{
+  "name": "pack-and-calendar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PACK AND CALENDAR – pruebas de aceptación Playwright de los módulos 01 a 05",
+  "scripts": {
+    "test:s04": "node tests/sprint04/aceptacion.js evidencias/sprint04",
+    "test:s05": "node tests/sprint05/aceptacion.js evidencias/sprint05",
+    "test:regresion": "node tests/instalar_bd.js && node tests/aceptacion.js evidencias/regresion",
+    "test:reporte": "node tests/reporte.js evidencias",
+    "test:all": "npm run test:s04 && npm run test:s05 && npm run test:regresion && npm run test:reporte"
+  },
+  "devDependencies": {
+    "playwright": "^1.47.0"
+  }
+}

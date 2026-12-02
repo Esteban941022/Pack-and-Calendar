@@ -7,8 +7,13 @@
 --  Módulo 02 - Equipos             : equipo, equipo_asociacion, auditoria_equipo
 --  Módulo 03 - Servicios           : servicio, servicio_asignacion,
 --                                    servicio_historial_estado, auditoria_servicio
---  Vistas de apoyo                 : v_equipo_cliente, v_servicio_detalle,
---                                    v_carga_tecnico
+--  Módulo 04 - Calendario/visitas : visita, visita_reprogramacion, auditoria_visita
+--  Módulo 05 - Mantenimientos      : mantenimiento, mantenimiento_observacion,
+--                                    auditoria_mantenimiento
+--  Vistas de apoyo (6)             : v_equipo_cliente, v_servicio_detalle,
+--                                    v_carga_tecnico, v_calendario_visitas,
+--                                    v_mantenimiento_detalle, v_historial_mantenimiento
+--  Total: 16 tablas y 6 vistas
 -- =====================================================================
 SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS pack_and_calendar;
@@ -207,6 +212,139 @@ CREATE TABLE auditoria_servicio (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
+-- MÓDULO 04 - CALENDARIO Y VISITAS
+-- ---------------------------------------------------------------------
+-- Visitas técnicas programadas (HU-0401 a HU-0405)
+CREATE TABLE visita (
+  id_visita            INT          AUTO_INCREMENT PRIMARY KEY,
+  codigo               VARCHAR(12)  NOT NULL,
+  id_cliente           INT          NOT NULL,
+  id_servicio          INT          NULL,                 -- servicio del Módulo 03 (opcional)
+  id_equipo            INT          NULL,                 -- equipo atendido (opcional)
+  id_tecnico           INT          NOT NULL,
+  fecha_visita         DATE         NOT NULL,
+  hora_inicio          TIME         NOT NULL,
+  hora_fin             TIME         NOT NULL,
+  direccion            VARCHAR(150) NOT NULL,
+  contacto_planta      VARCHAR(80)  NULL,
+  notas                VARCHAR(300) NULL,
+  estado               VARCHAR(15)  NOT NULL DEFAULT 'Programada',
+  motivo_cancelacion   VARCHAR(200) NULL,
+  fecha_cancelacion    DATETIME     NULL,
+  id_usuario_registro  INT          NOT NULL,
+  fecha_registro       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_actualizacion  DATETIME     NULL,
+  CONSTRAINT uk_visita_codigo   UNIQUE (codigo),
+  CONSTRAINT ck_visita_estado   CHECK (estado IN ('Programada','Reprogramada','En curso','Realizada','Cancelada')),
+  CONSTRAINT ck_visita_franja   CHECK (hora_fin > hora_inicio),
+  CONSTRAINT fk_visita_cliente  FOREIGN KEY (id_cliente)          REFERENCES cliente(id_cliente),
+  CONSTRAINT fk_visita_servicio FOREIGN KEY (id_servicio)         REFERENCES servicio(id_servicio),
+  CONSTRAINT fk_visita_equipo   FOREIGN KEY (id_equipo)           REFERENCES equipo(id_equipo),
+  CONSTRAINT fk_visita_tecnico  FOREIGN KEY (id_tecnico)          REFERENCES usuario(id_usuario),
+  CONSTRAINT fk_visita_usuario  FOREIGN KEY (id_usuario_registro) REFERENCES usuario(id_usuario)
+) ENGINE=InnoDB;
+CREATE INDEX ix_visita_fecha_tecnico ON visita(fecha_visita, id_tecnico, estado);
+CREATE INDEX ix_visita_cliente       ON visita(id_cliente, fecha_visita);
+
+-- Historial de reprogramaciones (HU-0404)
+CREATE TABLE visita_reprogramacion (
+  id_reprogramacion     INT          AUTO_INCREMENT PRIMARY KEY,
+  id_visita             INT          NOT NULL,
+  fecha_anterior        DATE         NOT NULL,
+  hora_inicio_anterior  TIME         NOT NULL,
+  hora_fin_anterior     TIME         NOT NULL,
+  fecha_nueva           DATE         NOT NULL,
+  hora_inicio_nueva     TIME         NOT NULL,
+  hora_fin_nueva        TIME         NOT NULL,
+  motivo                VARCHAR(250) NOT NULL,
+  fecha_cambio          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id_usuario            INT          NOT NULL,
+  CONSTRAINT ck_reprog_franja_a CHECK (hora_fin_anterior > hora_inicio_anterior),
+  CONSTRAINT ck_reprog_franja_n CHECK (hora_fin_nueva > hora_inicio_nueva),
+  CONSTRAINT ck_reprog_motivo   CHECK (CHAR_LENGTH(TRIM(motivo)) >= 10),
+  CONSTRAINT fk_reprog_visita   FOREIGN KEY (id_visita)  REFERENCES visita(id_visita),
+  CONSTRAINT fk_reprog_usuario  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+) ENGINE=InnoDB;
+CREATE INDEX ix_reprog_visita ON visita_reprogramacion(id_visita, fecha_cambio);
+
+-- Auditoría campo a campo de visitas (HU-0401, HU-0403, HU-0404, HU-0405)
+CREATE TABLE auditoria_visita (
+  id_auditoria    INT          AUTO_INCREMENT PRIMARY KEY,
+  id_visita       INT          NOT NULL,
+  id_usuario      INT          NOT NULL,
+  fecha           DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  campo           VARCHAR(40)  NOT NULL,              -- campo o evento: creacion, reprogramacion, cancelacion, estado
+  valor_anterior  VARCHAR(300) NULL,
+  valor_nuevo     VARCHAR(300) NULL,
+  CONSTRAINT fk_aud_visita  FOREIGN KEY (id_visita)  REFERENCES visita(id_visita),
+  CONSTRAINT fk_aud_vis_usr FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+) ENGINE=InnoDB;
+CREATE INDEX ix_auditoria_visita ON auditoria_visita(id_visita, fecha);
+
+-- ---------------------------------------------------------------------
+-- MÓDULO 05 - MANTENIMIENTOS E HISTORIAL
+-- ---------------------------------------------------------------------
+-- Mantenimientos ejecutados sobre los equipos (HU-0501 a HU-0504)
+CREATE TABLE mantenimiento (
+  id_mantenimiento     INT          AUTO_INCREMENT PRIMARY KEY,
+  codigo               VARCHAR(12)  NOT NULL,
+  id_equipo            INT          NOT NULL,
+  id_servicio          INT          NULL,
+  id_visita            INT          NULL,
+  id_tecnico           INT          NOT NULL,
+  tipo                 VARCHAR(15)  NOT NULL,
+  fecha_ejecucion      DATE         NOT NULL,
+  trabajo_realizado    VARCHAR(600) NOT NULL,
+  estado               VARCHAR(15)  NOT NULL DEFAULT 'En ejecución',
+  motivo_anulacion     VARCHAR(200) NULL,
+  fecha_anulacion      DATETIME     NULL,
+  id_usuario_registro  INT          NOT NULL,
+  fecha_registro       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_actualizacion  DATETIME     NULL,
+  CONSTRAINT uk_mnt_codigo   UNIQUE (codigo),
+  CONSTRAINT ck_mnt_tipo     CHECK (tipo IN ('Preventivo','Correctivo','Predictivo')),
+  CONSTRAINT ck_mnt_estado   CHECK (estado IN ('En ejecución','Finalizado','Anulado')),
+  CONSTRAINT ck_mnt_trabajo  CHECK (CHAR_LENGTH(TRIM(trabajo_realizado)) >= 10),
+  CONSTRAINT fk_mnt_equipo   FOREIGN KEY (id_equipo)           REFERENCES equipo(id_equipo),
+  CONSTRAINT fk_mnt_servicio FOREIGN KEY (id_servicio)         REFERENCES servicio(id_servicio),
+  CONSTRAINT fk_mnt_visita   FOREIGN KEY (id_visita)           REFERENCES visita(id_visita),
+  CONSTRAINT fk_mnt_tecnico  FOREIGN KEY (id_tecnico)          REFERENCES usuario(id_usuario),
+  CONSTRAINT fk_mnt_usuario  FOREIGN KEY (id_usuario_registro) REFERENCES usuario(id_usuario)
+) ENGINE=InnoDB;
+CREATE INDEX ix_mnt_equipo_fecha ON mantenimiento(id_equipo, fecha_ejecucion DESC);
+CREATE INDEX ix_mnt_fecha_tipo   ON mantenimiento(fecha_ejecucion, tipo, estado);
+
+-- Bitácora inmutable de observaciones técnicas (HU-0505): solo se insertan filas
+CREATE TABLE mantenimiento_observacion (
+  id_observacion     INT          AUTO_INCREMENT PRIMARY KEY,
+  id_mantenimiento   INT          NOT NULL,
+  fallas_detectadas  VARCHAR(500) NULL,
+  repuestos_usados   VARCHAR(300) NULL,
+  recomendaciones    VARCHAR(500) NULL,
+  id_usuario         INT          NOT NULL,
+  fecha_registro     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT ck_obs_contenido CHECK (CHAR_LENGTH(TRIM(COALESCE(fallas_detectadas, ''))) >= 10
+                                  OR CHAR_LENGTH(TRIM(COALESCE(recomendaciones, ''))) >= 10),
+  CONSTRAINT fk_obs_mnt       FOREIGN KEY (id_mantenimiento) REFERENCES mantenimiento(id_mantenimiento),
+  CONSTRAINT fk_obs_usuario   FOREIGN KEY (id_usuario)       REFERENCES usuario(id_usuario)
+) ENGINE=InnoDB;
+CREATE INDEX ix_obs_mantenimiento ON mantenimiento_observacion(id_mantenimiento, fecha_registro);
+
+-- Auditoría campo a campo de mantenimientos (HU-0501, HU-0503, HU-0505)
+CREATE TABLE auditoria_mantenimiento (
+  id_auditoria      INT          AUTO_INCREMENT PRIMARY KEY,
+  id_mantenimiento  INT          NOT NULL,
+  id_usuario        INT          NOT NULL,
+  fecha             DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  campo             VARCHAR(40)  NOT NULL,            -- campo o evento: creacion, anulacion, observacion
+  valor_anterior    VARCHAR(300) NULL,
+  valor_nuevo       VARCHAR(300) NULL,
+  CONSTRAINT fk_aud_mnt     FOREIGN KEY (id_mantenimiento) REFERENCES mantenimiento(id_mantenimiento),
+  CONSTRAINT fk_aud_mnt_usr FOREIGN KEY (id_usuario)       REFERENCES usuario(id_usuario)
+) ENGINE=InnoDB;
+CREATE INDEX ix_auditoria_mantenimiento ON auditoria_mantenimiento(id_mantenimiento, fecha);
+
+-- ---------------------------------------------------------------------
 -- Vistas de apoyo
 -- ---------------------------------------------------------------------
 CREATE VIEW v_equipo_cliente AS
@@ -227,9 +365,56 @@ SELECT s.id_servicio, s.codigo, s.tipo, s.prioridad, s.estado, s.descripcion,
   LEFT JOIN equipo e   ON e.id_equipo  = s.id_equipo
   LEFT JOIN usuario t  ON t.id_usuario = s.id_tecnico;
 
--- Servicios activos por técnico y día (regla: máximo 4 servicios programados por día)
+-- Carga diaria por técnico (regla: máximo 4 actividades activas por día).
+-- Suma las visitas activas y los servicios activos que todavía no tienen una visita activa que los represente.
 CREATE VIEW v_carga_tecnico AS
-SELECT id_tecnico, fecha_programada, COUNT(*) AS servicios
-  FROM servicio
- WHERE estado IN ('Programado','En proceso') AND id_tecnico IS NOT NULL
- GROUP BY id_tecnico, fecha_programada;
+SELECT x.id_tecnico, x.fecha, COUNT(*) AS actividades
+  FROM (SELECT v.id_tecnico, v.fecha_visita AS fecha
+          FROM visita v
+         WHERE v.estado IN ('Programada','Reprogramada','En curso')
+        UNION ALL
+        SELECT s.id_tecnico, s.fecha_programada
+          FROM servicio s
+         WHERE s.estado IN ('Programado','En proceso') AND s.id_tecnico IS NOT NULL AND s.fecha_programada IS NOT NULL
+           AND NOT EXISTS (SELECT 1 FROM visita v2 WHERE v2.id_servicio = s.id_servicio
+                              AND v2.estado IN ('Programada','Reprogramada','En curso'))) x
+ GROUP BY x.id_tecnico, x.fecha;
+
+-- Calendario de visitas con cliente, servicio, equipo y técnico (HU-0402)
+CREATE VIEW v_calendario_visitas AS
+SELECT v.id_visita, v.codigo, v.fecha_visita, v.hora_inicio, v.hora_fin, v.direccion, v.contacto_planta,
+       v.notas, v.estado, v.motivo_cancelacion, v.fecha_cancelacion, v.fecha_registro, v.fecha_actualizacion,
+       v.id_cliente, c.razon_social AS cliente, v.id_servicio, s.codigo AS codigo_servicio, s.estado AS estado_servicio,
+       v.id_equipo, e.codigo AS codigo_equipo, e.tipo AS tipo_equipo,
+       v.id_tecnico, CONCAT(u.nombres, ' ', u.apellidos) AS tecnico
+  FROM visita v
+  JOIN cliente c        ON c.id_cliente  = v.id_cliente
+  JOIN usuario u        ON u.id_usuario  = v.id_tecnico
+  LEFT JOIN servicio s  ON s.id_servicio = v.id_servicio
+  LEFT JOIN equipo e    ON e.id_equipo   = v.id_equipo;
+
+-- Mantenimientos con equipo, cliente, técnico, servicio y visita (HU-0502)
+CREATE VIEW v_mantenimiento_detalle AS
+SELECT m.id_mantenimiento, m.codigo, m.tipo, m.fecha_ejecucion, m.estado, m.trabajo_realizado,
+       m.motivo_anulacion, m.fecha_anulacion, m.fecha_registro, m.fecha_actualizacion,
+       m.id_equipo, e.codigo AS codigo_equipo, e.tipo AS tipo_equipo, e.marca, e.modelo, e.num_serie,
+       e.estado AS estado_equipo, e.id_cliente, c.razon_social AS cliente,
+       m.id_servicio, s.codigo AS codigo_servicio, m.id_visita, v.codigo AS codigo_visita,
+       m.id_tecnico, CONCAT(u.nombres, ' ', u.apellidos) AS tecnico,
+       m.id_usuario_registro, CONCAT(r.nombres, ' ', r.apellidos) AS registrado_por
+  FROM mantenimiento m
+  JOIN equipo e        ON e.id_equipo   = m.id_equipo
+  JOIN usuario u       ON u.id_usuario  = m.id_tecnico
+  JOIN usuario r       ON r.id_usuario  = m.id_usuario_registro
+  LEFT JOIN cliente c  ON c.id_cliente  = e.id_cliente
+  LEFT JOIN servicio s ON s.id_servicio = m.id_servicio
+  LEFT JOIN visita v   ON v.id_visita   = m.id_visita;
+
+-- Línea de tiempo de mantenimientos por equipo con el número de observaciones (HU-0504)
+CREATE VIEW v_historial_mantenimiento AS
+SELECT m.id_mantenimiento, m.codigo, m.id_equipo, e.codigo AS codigo_equipo, m.tipo, m.fecha_ejecucion,
+       m.estado, m.trabajo_realizado, m.id_tecnico, CONCAT(u.nombres, ' ', u.apellidos) AS tecnico,
+       (SELECT COUNT(*) FROM mantenimiento_observacion o WHERE o.id_mantenimiento = m.id_mantenimiento) AS total_observaciones
+  FROM mantenimiento m
+  JOIN equipo e  ON e.id_equipo  = m.id_equipo
+  JOIN usuario u ON u.id_usuario = m.id_tecnico;

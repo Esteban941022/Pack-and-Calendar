@@ -40,6 +40,26 @@ $rutas = [
     'servicios/estado'    => ['ServicioController', 'cambiarEstadoServicio', true],
     'servicios/agenda'    => ['ServicioController', 'consultarAgenda', true],
     'servicios/equipos'   => ['ServicioController', 'listarEquiposCliente', true],
+    // Módulo 04 - Calendario y visitas
+    'visitas'                   => ['VisitaController', 'verCalendario', true],
+    'visitas/calendario'        => ['VisitaController', 'verCalendario', true],
+    'visitas/nueva'             => ['VisitaController', 'programarVisita', true],
+    'visitas/ver'               => ['VisitaController', 'verVisita', true],
+    'visitas/editar'            => ['VisitaController', 'modificarVisita', true],
+    'visitas/reprogramar'       => ['VisitaController', 'reprogramarVisita', true],
+    'visitas/cancelar'          => ['VisitaController', 'cancelarVisita', true],
+    'visitas/estado'            => ['VisitaController', 'avanzarVisita', true],
+    'visitas/agenda'            => ['VisitaController', 'consultarAgendaTecnico', true],
+    'visitas/historial'         => ['VisitaController', 'verHistorialReprogramaciones', true],
+    // Módulo 05 - Mantenimientos e historial
+    'mantenimientos'            => ['MantenimientoController', 'listar', true],
+    'mantenimientos/listar'     => ['MantenimientoController', 'listar', true],
+    'mantenimientos/nuevo'      => ['MantenimientoController', 'registrar', true],
+    'mantenimientos/ver'        => ['MantenimientoController', 'verDetalle', true],
+    'mantenimientos/editar'     => ['MantenimientoController', 'modificar', true],
+    'mantenimientos/anular'     => ['MantenimientoController', 'anular', true],
+    'mantenimientos/historial'  => ['MantenimientoController', 'verHistorialEquipo', true],
+    'mantenimientos/observacion'=> ['MantenimientoController', 'registrarObservacion', true],
 ];
 
 $r = $_GET['r'] ?? 'clientes';

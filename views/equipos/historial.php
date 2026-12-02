@@ -4,6 +4,7 @@
 <div class="tabs">
   <a href="index.php?r=equipos/ver&id=<?= $id ?>">Datos</a>
   <a class="on" href="index.php?r=equipos/historial&id=<?= $id ?>">Historial técnico</a>
+  <a href="index.php?r=mantenimientos/historial&equipo=<?= $id ?>" id="tab-mnt">Mantenimientos</a>
 </div>
 <div class="kpis">
   <div class="kpi"><span>Total de servicios</span><strong><?= $total ?></strong></div>

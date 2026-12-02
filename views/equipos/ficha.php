@@ -12,6 +12,7 @@
 <div class="tabs">
   <a class="on" href="index.php?r=equipos/ver&id=<?= $id ?>">Datos</a>
   <a href="index.php?r=equipos/historial&id=<?= $id ?>">Historial técnico</a>
+  <a href="index.php?r=mantenimientos/historial&equipo=<?= $id ?>" id="tab-mnt">Mantenimientos</a>
 </div>
 <div class="card">
   <dl class="data two">
@@ -28,9 +29,15 @@
     <?php if ($equipo['motivo_baja']): ?><dt>Motivo de baja</dt><dd><?= e($equipo['motivo_baja']) ?></dd><?php endif; ?>
   </dl>
 </div>
+<p class="acciones-head">
 <?php if ($equipo['estado'] !== 'Dado de baja' && \App\Logica\Usuario::puedeEditar($usuario)): ?>
-  <p><a class="btn" href="index.php?r=servicios/nuevo&cliente=<?= (int)$equipo['id_cliente'] ?>&equipo=<?= $id ?>">+ Solicitar servicio para este equipo</a></p>
+  <a class="btn" href="index.php?r=servicios/nuevo&cliente=<?= (int)$equipo['id_cliente'] ?>&equipo=<?= $id ?>">+ Solicitar servicio para este equipo</a>
 <?php endif; ?>
+  <a class="btn" id="btn-historial-mnt" href="index.php?r=mantenimientos/historial&equipo=<?= $id ?>">Ver historial de mantenimientos</a>
+<?php if ($equipo['estado'] !== 'Dado de baja'): ?>
+  <a class="btn" href="index.php?r=mantenimientos/nuevo&equipo=<?= $id ?>">+ Registrar mantenimiento</a>
+<?php endif; ?>
+</p>
 <?php if ($auditoria): ?>
 <h2>Auditoría de cambios</h2>
 <table class="grid small">

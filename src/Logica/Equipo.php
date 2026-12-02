@@ -10,6 +10,8 @@ use App\Persistencia\ServicioDAO;
 /** Equipo (capa lógica) – Módulo 02 Gestión de equipos. */
 class Equipo
 {
+    /** Estados en los que el equipo no recibe mantenimientos ni visitas (HU-0501). */
+    public const ESTADOS_BLOQUEADOS = ['Dado de baja'];
     public const ESTADOS = ['Operativo', 'En mantenimiento', 'Fuera de servicio', 'Dado de baja'];
     public const CAMPOS_EDITABLES = ['tipo', 'marca', 'modelo', 'ubicacion', 'fecha_instalacion'];
 
@@ -114,6 +116,37 @@ class Equipo
             Driver::revertirTransaccion();
             throw $e;
         }
+    }
+
+    /**
+     * Sincroniza el estado del equipo cuando lo cambia otro módulo (servicio o mantenimiento). Debe llamarse dentro de la
+     * transacción del llamador. Solo actualiza y audita si el estado cambia de verdad (DEF-13: sin registros Operativo → Operativo).
+     */
+    public static function sincronizarEstadoEquipo(int $idEquipo, string $nuevoEstado, int $idUsuario, string $origen): bool
+    {
+        $equipo = EquipoDAO::obtenerEquipo($idEquipo);
+        if (!$equipo || $equipo['estado'] === $nuevoEstado || $equipo['estado'] === 'Dado de baja') {
+            return false;
+        }
+        EquipoDAO::actualizarEstadoEquipo($idEquipo, $nuevoEstado);
+        AuditoriaDAO::registrarAuditoriaEquipo($idEquipo, $idUsuario, 'Modificacion', 'estado', $equipo['estado'], "$nuevoEstado ($origen)");
+        return true;
+    }
+
+    /** Equipos que pueden recibir mantenimiento (todos menos los dados de baja), con su cliente (HU-0501, HU-0504). */
+    public static function listarEquiposActivos(): array
+    {
+        return EquipoDAO::listarEquiposActivos();
+    }
+
+    /** Datos del equipo por id; rechaza si no existe. */
+    public static function obtenerEquipo(int $idEquipo): array
+    {
+        $e = EquipoDAO::obtenerEquipo($idEquipo);
+        if (!$e) {
+            throw new ReglaNegocioException('El equipo solicitado no existe.');
+        }
+        return $e;
     }
 
     /** Cambiar estado del equipo según las transiciones permitidas. La baja exige motivo. */

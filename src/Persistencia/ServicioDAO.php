@@ -114,4 +114,17 @@ class ServicioDAO
             "SELECT * FROM v_servicio_detalle WHERE id_tecnico = ? AND estado IN ('Programado','En proceso')
               ORDER BY fecha_programada, FIELD(prioridad,'Alta','Media','Baja')", [$idTecnico]);
     }
+
+    /** Servicios del cliente que aún no están cerrados (para vincularlos a una visita o a un mantenimiento). */
+    public static function listarServiciosVigentesCliente(int $idCliente): array
+    {
+        return Driver::consultarFilas(
+            "SELECT * FROM v_servicio_detalle WHERE id_cliente = ? AND estado NOT IN ('Finalizado','Cancelado') ORDER BY fecha_solicitud DESC", [$idCliente]);
+    }
+
+    /** HU-0404: la reprogramación de la visita mueve también la fecha programada del servicio vinculado. */
+    public static function actualizarFechaServicio(int $idServicio, string $fecha): void
+    {
+        Driver::ejecutarConsulta('UPDATE servicio SET fecha_programada = ?, fecha_actualizacion = NOW() WHERE id_servicio = ?', [$fecha, $idServicio]);
+    }
 }

@@ -5,6 +5,8 @@ namespace App\Logica;
 class Validacion
 {
     public const TIPOS_DOCUMENTO = ['CC', 'NIT', 'CE'];
+    public const FORMATO_FECHA = 'Y-m-d';
+    public const FORMATOS_HORA = 'H:i';
 
     public static function validarObligatorios(array $datos, array $campos): array
     {
@@ -100,6 +102,93 @@ class Validacion
         return $errores + self::validarLongitudes($d, ['descripcion' => 300]);
     }
 
+    /**
+     * HU-0401 / HU-0403 / HU-0404: datos de la visita. Modo «programar» valida todo; «modificar» solo los datos
+     * operativos (la fecha y la franja no se tocan); «reprogramar» solo la nueva fecha y franja.
+     */
+    public static function validarDatosVisita(array $d, string $modo = 'programar'): array
+    {
+        $franja = ['fecha_visita' => 'Fecha', 'hora_inicio' => 'Hora de inicio', 'hora_fin' => 'Hora de fin'];
+        $obligatorios = match ($modo) {
+            'modificar' => ['direccion' => 'Dirección', 'id_tecnico' => 'Técnico responsable'],
+            'reprogramar' => $franja,
+            default => ['id_cliente' => 'Cliente'] + $franja + ['direccion' => 'Dirección', 'id_tecnico' => 'Técnico responsable'],
+        };
+        $errores = self::validarObligatorios($d, $obligatorios);
+        if ($modo !== 'modificar') {
+            if (!isset($errores['fecha_visita'])) {
+                if (!self::esFecha($d['fecha_visita'])) {
+                    $errores['fecha_visita'] = 'Fecha de la visita no válida.';
+                } elseif ($d['fecha_visita'] < date(self::FORMATO_FECHA)) {
+                    $errores['fecha_visita'] = 'La fecha de la visita no puede ser anterior a hoy.';
+                }
+            }
+            foreach (['hora_inicio', 'hora_fin'] as $h) {
+                if (!isset($errores[$h]) && !self::esHora($d[$h])) {
+                    $errores[$h] = 'Hora no válida (formato HH:MM).';
+                }
+            }
+            if (!isset($errores['hora_inicio']) && !isset($errores['hora_fin'])
+                && ($error = self::validarRangoHorario($d['hora_inicio'], $d['hora_fin']))) {
+                $errores['hora_fin'] = $error;
+            }
+        }
+        return $errores + self::validarLongitudes($d, ['direccion' => 150, 'contacto_planta' => 80, 'notas' => 300]);
+    }
+
+    /** La hora de fin debe ser posterior a la de inicio (HU-0401, HU-0404). */
+    public static function validarRangoHorario(string $horaInicio, string $horaFin): ?string
+    {
+        return substr($horaFin, 0, 5) <= substr($horaInicio, 0, 5) ? 'La hora de fin debe ser posterior a la hora de inicio.' : null;
+    }
+
+    /** Motivo obligatorio con longitud mínima (reprogramar, cancelar, anular). Devuelve null si es válido. */
+    public static function validarMotivo(string $motivo, int $min = 10): ?string
+    {
+        return mb_strlen(trim($motivo)) < $min ? "El motivo debe tener al menos $min caracteres." : null;
+    }
+
+    /** Fecha de ejecución no posterior a hoy (HU-0501, HU-0503). */
+    public static function validarFechaNoFutura(string $fecha): ?string
+    {
+        return $fecha > date(self::FORMATO_FECHA) ? 'La fecha de ejecución no puede ser futura.' : null;
+    }
+
+    /** HU-0501 / HU-0503: datos del mantenimiento. */
+    public static function validarDatosMantenimiento(array $d): array
+    {
+        $errores = self::validarObligatorios($d, ['id_equipo' => 'Equipo', 'tipo' => 'Tipo de mantenimiento',
+            'fecha_ejecucion' => 'Fecha de ejecución', 'id_tecnico' => 'Técnico responsable', 'estado' => 'Estado']);
+        if (!isset($errores['tipo']) && !in_array($d['tipo'], Mantenimiento::TIPOS, true)) {
+            $errores['tipo'] = 'Tipo no válido (Preventivo, Correctivo o Predictivo).';
+        }
+        if (!isset($errores['estado']) && !in_array($d['estado'], ['En ejecución', 'Finalizado'], true)) {
+            $errores['estado'] = 'Estado no válido (En ejecución o Finalizado).';
+        }
+        if (!isset($errores['fecha_ejecucion'])) {
+            if (!self::esFecha($d['fecha_ejecucion'])) {
+                $errores['fecha_ejecucion'] = 'Fecha de ejecución no válida.';
+            } elseif ($error = self::validarFechaNoFutura($d['fecha_ejecucion'])) {
+                $errores['fecha_ejecucion'] = $error;
+            }
+        }
+        if (mb_strlen(trim((string)($d['trabajo_realizado'] ?? ''))) < Mantenimiento::MIN_TRABAJO) {
+            $errores['trabajo_realizado'] = 'La descripción del trabajo realizado debe tener al menos 10 caracteres.';
+        }
+        return $errores + self::validarLongitudes($d, ['trabajo_realizado' => 600]);
+    }
+
+    /** HU-0505: al menos fallas o recomendaciones con 10 caracteres; repuestos hasta 300. */
+    public static function validarObservacion(array $d): array
+    {
+        $errores = [];
+        if (mb_strlen(trim((string)($d['fallas_detectadas'] ?? ''))) < 10 && mb_strlen(trim((string)($d['recomendaciones'] ?? ''))) < 10) {
+            $errores['general'] = 'Debe ingresar al menos una falla o recomendación de mínimo 10 caracteres.';
+        }
+        return $errores + self::validarLongitudes($d, ['fallas_detectadas' => 500, 'repuestos_usados' => Mantenimiento::MAX_REPUESTOS,
+                                                      'recomendaciones' => 500]);
+    }
+
     public static function validarCriterio(string $criterio): ?string
     {
         $criterio = trim($criterio);
@@ -115,7 +204,7 @@ class Validacion
         return null;
     }
 
-    public static function validarRangoFechas(?string $desde, ?string $hasta): ?string
+    public static function validarRangoFechas(?string $desde, ?string $hasta, string $mensaje = 'La fecha inicial no puede ser mayor que la fecha final.'): ?string
     {
         foreach ([$desde, $hasta] as $f) {
             if ($f !== null && $f !== '' && !self::esFecha($f)) {
@@ -123,9 +212,15 @@ class Validacion
             }
         }
         if ($desde && $hasta && $desde > $hasta) {
-            return 'La fecha inicial no puede ser mayor que la fecha final.';
+            return $mensaje;
         }
         return null;
+    }
+
+    /** Hora válida en formato HH:MM (también acepta HH:MM:SS de MySQL). */
+    public static function esHora(string $h): bool
+    {
+        return (bool)preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $h);
     }
 
     public static function esFecha(string $f): bool

@@ -19,9 +19,34 @@ function fecha(?string $f): string
 function etiqueta(string $estado): string
 {
     return match ($estado) {
-        'Activo', 'Operativo', 'Finalizado' => 'ok',
-        'En mantenimiento', 'Programado', 'En proceso', 'Pendiente' => 'warn',
-        'Inactivo', 'Fuera de servicio', 'Cancelado' => 'bad',
+        'Activo', 'Operativo', 'Finalizado', 'Realizada' => 'ok',
+        'En mantenimiento', 'Programado', 'En proceso', 'Pendiente', 'Reprogramada', 'En ejecución' => 'warn',
+        'Inactivo', 'Fuera de servicio', 'Cancelado', 'Cancelada', 'Anulado' => 'bad',
+        'Programada', 'En curso' => 'info',
         default => 'neutral',
     };
+}
+
+/** Hora HH:MM a partir de un TIME de MySQL. */
+function hora(?string $t): string
+{
+    return $t ? substr($t, 0, 5) : '—';
+}
+
+/** Clase CSS por estado de visita o tipo de mantenimiento (código visual del calendario y de las etiquetas). */
+function claseEstado(string $estado): string
+{
+    $s = strtr(mb_strtolower($estado), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', ' ' => '-']);
+    return 'st-' . preg_replace('/[^a-z0-9-]/', '', $s);
+}
+
+/** Nombre del día y del mes en español. */
+function nombreMes(int $m): string
+{
+    return ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][$m - 1];
+}
+
+function nombreDia(int $n): string
+{
+    return ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'][$n - 1];
 }

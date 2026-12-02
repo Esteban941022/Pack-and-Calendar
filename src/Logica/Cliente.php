@@ -138,6 +138,16 @@ class Cliente
         return AuditoriaDAO::listarAuditoriaCliente($idCliente);
     }
 
+    /** Datos del cliente para precargar la visita (dirección y contacto). */
+    public static function obtenerCliente(int $idCliente): array
+    {
+        $c = ClienteDAO::obtenerCliente($idCliente);
+        if (!$c) {
+            throw new ReglaNegocioException('El cliente solicitado no existe.');
+        }
+        return $c;
+    }
+
     public static function listarClientesActivos(): array
     {
         return ClienteDAO::listarClientesActivos();

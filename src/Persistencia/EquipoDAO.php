@@ -89,4 +89,15 @@ class EquipoDAO
                FROM equipo_asociacion a JOIN cliente c ON c.id_cliente = a.id_cliente JOIN usuario u ON u.id_usuario = a.id_usuario
               WHERE a.id_equipo = ? ORDER BY a.fecha_inicio DESC, a.id_asociacion DESC", [$idEquipo]);
     }
+
+    public static function actualizarEstadoEquipo(int $idEquipo, string $estado): void
+    {
+        Driver::ejecutarConsulta('UPDATE equipo SET estado = ?, fecha_actualizacion = NOW() WHERE id_equipo = ?', [$estado, $idEquipo]);
+    }
+
+    /** Equipos que pueden recibir mantenimiento (todos menos los dados de baja), con su cliente. */
+    public static function listarEquiposActivos(): array
+    {
+        return Driver::consultarFilas("SELECT * FROM v_equipo_cliente WHERE estado <> 'Dado de baja' ORDER BY codigo");
+    }
 }

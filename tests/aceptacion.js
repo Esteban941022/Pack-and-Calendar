@@ -1,4 +1,4 @@
-// Pruebas de aceptación (end-to-end) de los módulos 01, 02 y 03 con Playwright.
+// Pruebas de aceptación (end-to-end) de los módulos 01, 02 y 03 con Playwright (regresión con los datos finales del Sprint 05).
 // Cada caso está asociado a una historia de usuario y a un criterio de aceptación (trazabilidad HU → CA → caso → evidencia).
 // Uso:
 //   mysql < database/01_pack_and_calendar.sql && mysql < database/02_datos_prueba.sql
@@ -11,7 +11,7 @@ const { execSync } = require('child_process');
 const OUT = process.argv[2] || 'evidencias';
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8080/index.php';
 const CLAVE = 'PackCal2026*';
-const USR = { admin: 'admin@packandservices.com', aux: 'auxiliar@packandservices.com', tec: 'tecnico@packandservices.com', tec2: 'tecnico2@packandservices.com' };
+const USR = { admin: 'admin@packandservices.com', aux: 'auxiliar@packandservices.com', tec: 'tecnico2@packandservices.com', tec2: 'tecnico@packandservices.com' };
 fs.mkdirSync(OUT, { recursive: true });
 
 const casos = [];
@@ -203,10 +203,10 @@ async function pantalla(rol, ruta, nombre, accion) {
     return { ok: n === 3 && (await texto(p)).includes('Total de equipos del cliente: 3'), obtenido: `Se listan ${n} equipos y el total 3.` };
   });
   await caso({ hu: '0104', ca: 'CA2', escenario: 'Exitoso', rol: 'tec', titulo: 'Filtro por estado', precond: 'Pestaña Equipos de Alimentos La Sabana.',
-    datos: 'Estado «En mantenimiento»', pasos: 'Seleccionar estado → «Filtrar»', esperado: '1 equipo (EQ-0000002)' }, async p => {
+    datos: 'Estado «En mantenimiento»', pasos: 'Seleccionar estado → «Filtrar»', esperado: '2 equipos (EQ-0000002 y EQ-0000003)' }, async p => {
     await ir(p, 'clientes/equipos&id=1'); await p.selectOption('select[name=estado]', 'En mantenimiento'); await p.click('.search button');
     const n = await p.locator('table.grid tbody tr').count();
-    return { ok: n === 1 && (await texto(p)).includes('EQ-0000002'), obtenido: 'Queda 1 equipo: EQ-0000002 Selladora de bandejas.' };
+    const t = await texto(p); return { ok: n === 2 && t.includes('EQ-0000002') && t.includes('EQ-0000003'), obtenido: 'Quedan 2 equipos: EQ-0000002 y EQ-0000003 (En mantenimiento).' };
   });
   await caso({ hu: '0104', ca: 'CA3', escenario: 'Alterno', rol: 'tec', titulo: 'Cliente sin equipos', precond: 'Panadería El Trigal no tiene equipos.',
     datos: 'Cliente id 4', pasos: 'Ficha → «Equipos»', esperado: '«El cliente no tiene equipos asociados»' }, async p => {
@@ -228,9 +228,9 @@ async function pantalla(rol, ruta, nombre, accion) {
     return { ok: ordenado && fechas.length === 7, obtenido: `Se listan ${fechas.length} servicios en orden descendente de fecha.` };
   });
   await caso({ hu: '0105', ca: 'CA2', escenario: 'Exitoso', titulo: 'Resumen del historial', precond: 'Historial de Alimentos La Sabana abierto.',
-    datos: 'Cliente id 1', pasos: 'Revisar los indicadores', esperado: 'Total 7 y último servicio 25/11/2026' }, async p => {
+    datos: 'Cliente id 1', pasos: 'Revisar los indicadores', esperado: 'Total 7 y último servicio 13/01/2027' }, async p => {
     await ir(p, 'clientes/historial&id=1'); const k = await p.innerText('.kpis');
-    return { ok: k.includes('7') && k.includes('25/11/2026'), obtenido: 'Total de servicios 7; último servicio 25/11/2026.' };
+    return { ok: k.includes('7') && k.includes('13/01/2027'), obtenido: 'Total de servicios 7; último servicio 13/01/2027.' };
   });
   await caso({ hu: '0105', ca: 'CA3', escenario: 'Exitoso', titulo: 'Filtro por tipo y fechas', precond: 'Historial de Alimentos La Sabana abierto.',
     datos: 'Tipo «Mantenimiento correctivo», 01/08/2026 a 31/08/2026', pasos: 'Seleccionar filtros → «Filtrar»', esperado: '1 servicio' }, async p => {
@@ -259,9 +259,9 @@ async function pantalla(rol, ruta, nombre, accion) {
   };
   const eqValido = { tipo: 'Etiquetadora', marca: 'Herma', modelo: '400 Basic', num_serie: 'HER-400-55120', ubicacion: 'Línea 2', fecha_instalacion: '2026-10-15', id_cliente: 3 };
   await caso({ hu: '0201', ca: 'CA1', escenario: 'Exitoso', rol: 'aux', titulo: 'Registrar equipo con datos válidos', precond: 'Sesión como Auxiliar; la serie HER-400-55120 no existe.',
-    datos: 'Etiquetadora Herma 400 Basic, serie HER-400-55120, Línea 2, 15/10/2026, cliente Empaques del Valle', pasos: 'Equipos → «Nuevo equipo» → diligenciar → «Guardar»', esperado: 'Equipo Operativo con código EQ-0000009 y mensaje de confirmación' }, async p => {
+    datos: 'Etiquetadora Herma 400 Basic, serie HER-400-55120, Línea 2, 15/10/2026, cliente Empaques del Valle', pasos: 'Equipos → «Nuevo equipo» → diligenciar → «Guardar»', esperado: 'Equipo Operativo con código EQ-0000010 y mensaje de confirmación' }, async p => {
     await nuevoEquipo(p, eqValido); const t = await texto(p);
-    return { ok: t.includes('Equipo registrado correctamente') && t.includes('EQ-0000009') && t.includes('Operativo'), obtenido: 'Se muestra «Equipo registrado correctamente» y la ficha EQ-0000009 en estado Operativo.' };
+    return { ok: t.includes('Equipo registrado correctamente') && t.includes('EQ-0000010') && t.includes('Operativo'), obtenido: 'Se muestra «Equipo registrado correctamente» y la ficha EQ-0000010 en estado Operativo.' };
   });
   await caso({ hu: '0201', ca: 'CA2', escenario: 'Error', rol: 'aux', titulo: 'Obligatorios vacíos', precond: 'Sesión como Auxiliar.',
     datos: 'Formulario vacío', pasos: '«Nuevo equipo» → «Guardar»', esperado: 'Mensajes en tipo, marca, modelo y serie' }, async p => {
@@ -278,14 +278,14 @@ async function pantalla(rol, ruta, nombre, accion) {
     await nuevoEquipo(p, { ...eqValido, num_serie: 'HER-400-55121', fecha_instalacion: '2027-01-01' });
     return { ok: (await texto(p)).includes('La fecha de instalación no puede ser futura'), obtenido: 'Se muestra «La fecha de instalación no puede ser futura.»' };
   });
-  await caso({ hu: '0201', ca: 'CA5', escenario: 'Exitoso', rol: 'aux', titulo: 'Equipo visible en el cliente', precond: 'Equipo EQ-0000009 registrado para Empaques del Valle.',
-    datos: 'Cliente id 3', pasos: 'Clientes → Empaques del Valle → «Equipos»', esperado: 'EQ-0000009 en la lista' }, async p => {
+  await caso({ hu: '0201', ca: 'CA5', escenario: 'Exitoso', rol: 'aux', titulo: 'Equipo visible en el cliente', precond: 'Equipo EQ-0000010 registrado para Empaques del Valle.',
+    datos: 'Cliente id 3', pasos: 'Clientes → Empaques del Valle → «Equipos»', esperado: 'EQ-0000010 en la lista' }, async p => {
     await ir(p, 'clientes/equipos&id=3');
-    return { ok: (await texto(p)).includes('EQ-0000009'), obtenido: 'EQ-0000009 aparece en los equipos de Empaques del Valle (total 2).' };
+    return { ok: (await texto(p)).includes('EQ-0000010'), obtenido: 'EQ-0000010 aparece en los equipos de Empaques del Valle (total 2).' };
   });
-  await caso({ hu: '0201', ca: 'CA6', escenario: 'Exitoso', rol: 'aux', titulo: 'Auditoría de creación del equipo', precond: 'Equipo EQ-0000009 registrado.', full: true,
-    datos: 'Equipo EQ-0000009', pasos: 'Abrir la ficha del equipo', esperado: 'Auditoría con acción «Creación»' }, async p => {
-    const id = sql("SELECT id_equipo FROM equipo WHERE codigo='EQ-0000009'"); await ir(p, `equipos/ver&id=${id}`);
+  await caso({ hu: '0201', ca: 'CA6', escenario: 'Exitoso', rol: 'aux', titulo: 'Auditoría de creación del equipo', precond: 'Equipo EQ-0000010 registrado.', full: true,
+    datos: 'Equipo EQ-0000010', pasos: 'Abrir la ficha del equipo', esperado: 'Auditoría con acción «Creación»' }, async p => {
+    const id = sql("SELECT id_equipo FROM equipo WHERE codigo='EQ-0000010'"); await ir(p, `equipos/ver&id=${id}`);
     const t = await texto(p);
     return { ok: t.includes('Creación') && t.includes('Andrés'), obtenido: 'La auditoría registra «Creación» por Andrés Pinzón Vega con código y serie.' };
   });
@@ -385,9 +385,9 @@ async function pantalla(rol, ruta, nombre, accion) {
     return { ok: fechas.length === 3 && fechas.every((f, i) => i === 0 || fechas[i - 1] >= f), obtenido: `Se listan ${fechas.length} servicios en orden descendente.` };
   });
   await caso({ hu: '0205', ca: 'CA2', escenario: 'Exitoso', rol: 'tec', titulo: 'Indicadores del equipo', precond: 'Historial de EQ-0000002.',
-    datos: 'Equipo id 2', pasos: 'Revisar indicadores', esperado: 'Total 3, correctivos 2, último 25/11/2026' }, async p => {
+    datos: 'Equipo id 2', pasos: 'Revisar indicadores', esperado: 'Total 3, correctivos 2, último 13/01/2027' }, async p => {
     await ir(p, 'equipos/historial&id=2'); const k = await p.$$eval('.kpi strong', s => s.map(x => x.innerText));
-    return { ok: k[0] === '3' && k[1] === '2' && k[2] === '25/11/2026', obtenido: `Total ${k[0]}, correctivos ${k[1]}, último servicio ${k[2]}.` };
+    return { ok: k[0] === '3' && k[1] === '2' && k[2] === '13/01/2027', obtenido: `Total ${k[0]}, correctivos ${k[1]}, último servicio ${k[2]}.` };
   });
   await caso({ hu: '0205', ca: 'CA3', escenario: 'Exitoso', rol: 'tec', titulo: 'Filtro por tipo', precond: 'Historial de EQ-0000002.',
     datos: 'Tipo «Diagnóstico»', pasos: 'Seleccionar tipo → «Filtrar»', esperado: '1 servicio' }, async p => {

@@ -18,8 +18,9 @@
     <a class="<?= $mod === 'servicios' && ($_GET['r'] ?? '') !== 'servicios/agenda' ? 'active' : '' ?>" href="index.php?r=servicios">Servicios</a>
     <?php endif; ?>
     <a class="<?= ($_GET['r'] ?? '') === 'servicios/agenda' ? 'active' : '' ?>" href="index.php?r=servicios/agenda">Agenda técnica</a>
-    <a class="off" title="Sprint 04">Calendario</a>
-    <a class="off" title="Sprint 05">Mantenimientos</a>
+    <a class="<?= $mod === 'visitas' && ($_GET['r'] ?? '') !== 'visitas/agenda' ? 'active' : '' ?>" href="index.php?r=visitas">Calendario</a>
+    <a class="<?= ($_GET['r'] ?? '') === 'visitas/agenda' ? 'active' : '' ?>" href="index.php?r=visitas/agenda">Agenda de visitas</a>
+    <a class="<?= $mod === 'mantenimientos' ? 'active' : '' ?>" href="index.php?r=mantenimientos">Mantenimientos</a>
   </nav>
   <div class="user"><?= e($usuario['nombres']) ?> · <small><?= e($usuario['rol']) ?></small>
     <a href="index.php?r=logout">Salir</a></div>

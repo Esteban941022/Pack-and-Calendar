@@ -7,6 +7,7 @@ use App\Persistencia\Driver;
 use App\Persistencia\EquipoDAO;
 use App\Persistencia\ServicioDAO;
 use App\Persistencia\UsuarioDAO;
+use App\Persistencia\VisitaDAO;
 
 /** Servicio (capa lógica) – Módulo 03 Gestión de servicios. */
 class Servicio
@@ -204,13 +205,13 @@ class Servicio
             if ($nuevo === 'En proceso') {
                 $campos['fecha_inicio'] = date('Y-m-d H:i:s');
                 if ($esMantenimiento && $s['id_equipo']) {
-                    EquipoDAO::actualizarEquipo((int)$s['id_equipo'], ['estado' => 'En mantenimiento']);
+                    Equipo::sincronizarEstadoEquipo((int)$s['id_equipo'], 'En mantenimiento', $idUsuario, "inicio de {$s['codigo']}");
                 }
             } elseif ($nuevo === 'Finalizado') {
                 $campos['fecha_fin'] = date('Y-m-d H:i:s');
                 $campos['trabajo_realizado'] = $observacion;
                 if ($esMantenimiento && $s['id_equipo']) {
-                    EquipoDAO::actualizarEquipo((int)$s['id_equipo'], ['estado' => 'Operativo']);
+                    Equipo::sincronizarEstadoEquipo((int)$s['id_equipo'], 'Operativo', $idUsuario, "fin de {$s['codigo']}");
                 }
             } elseif ($nuevo === 'Cancelado') {
                 $campos['motivo_cancelacion'] = $observacion;
@@ -256,9 +257,10 @@ class Servicio
         return $errores;
     }
 
+    /** Máximo 4 actividades activas (servicios y visitas) por técnico y día, sin contar el propio servicio. */
     private static function verificarCargaTecnico(int $idTecnico, string $fecha, int $idServicio): void
     {
-        if (ServicioDAO::contarServiciosTecnicoDia($idTecnico, $fecha, $idServicio) >= self::MAX_SERVICIOS_DIA) {
+        if (VisitaDAO::contarVisitasActivasTecnicoDia($idTecnico, $fecha, 0, $idServicio) >= self::MAX_SERVICIOS_DIA) {
             throw new ReglaNegocioException(['id_tecnico' => 'El técnico ya tiene ' . self::MAX_SERVICIOS_DIA . ' servicios programados ese día.']);
         }
     }
